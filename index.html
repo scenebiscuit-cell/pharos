@@ -542,6 +542,7 @@ details.data .evalt{padding:0 14px 12px}
   .kb-item a,.note a{display:inline-block;padding:6px 0}
   .mac-card .linkbtn,.qempty a{padding:10px 0}
   .ctabs button{min-height:44px}
+  .ctabs{overflow-x:auto;scrollbar-width:none} .ctabs button{white-space:nowrap;flex:none}
   .tabs button{min-height:40px}
 }
 /* ---------- layout v2: each tool is one workspace ----------
@@ -670,11 +671,11 @@ section.view{gap:18px}
 .step b{padding-right:0;font-size:18px;line-height:1.2}
 .step span{font-size:13.5px}
 .step.human::before{background:var(--band-hi);color:#1d1f2a}
-.notes.trio{grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.notes.trio{grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
 .notes.trio>div,.notes>div.plain{background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;padding:0}
 .notes.trio>div::before,.notes>div.plain::before{display:none}
-.notes.trio>div{padding-right:28px}
-.notes.trio>div+div{padding-left:28px;border-left:1px solid var(--rule)}
+.notes.trio>div{padding-right:22px}
+.notes.trio>div+div{padding-left:22px;border-left:1px solid var(--rule)}
 .notes.trio>div:last-child{padding-right:0}
 .notes.trio h3,.notes>div.plain h3{font-size:21px;color:var(--ink)}
 .notes.pair-a{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;align-items:start}
@@ -866,11 +867,15 @@ section.view{gap:18px}
       </div>
       <div>
         <h3>Agent desk</h3>
-        <p>Sorts the inbox by what matters: outages and security first, then teams that are blocked or losing money, then how-to questions. Churn risk is flagged so the right person can step in early. Each ticket opens like a Jira Service Management issue, with the reply already drafted.</p>
+        <p>Sorts the inbox by what matters: outages and security first, then teams that are blocked or losing money, then how-to questions. Churn risk is flagged so the right person can step in early. Each ticket opens like a Jira Service Management issue, with the reply already drafted. When one problem hits several customers, link their requests to an incident and update them all at once.</p>
       </div>
       <div>
         <h3>Macro library</h3>
         <p>Consistent, on-policy replies the whole team can use, exportable as CSV for most helpdesks. The triage step picks the right macro and fills in the specifics.</p>
+      </div>
+      <div>
+        <h3>Knowledge base</h3>
+        <p>Shows which articles are doing the work and which questions have no article yet. A solved ticket becomes a new article in a couple of clicks, so the next customer finds the answer without writing in.</p>
       </div>
     </div>
     <div class="notes pair-a">
@@ -1590,7 +1595,7 @@ function ago(iso) {
    usage counts all live in the desk store, so they stay in that visitor's browser. */
 const kbEsc = s => String(s ?? "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
 // Bold and code only. The text is escaped first, so nothing a visitor types becomes live HTML.
-const kbInline = s => kbEsc(s).replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>").replace(/`([^`\n]+)`/g, "<code>$1</code>");
+const kbInline = s => kbEsc(s).replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[\s(])\*([^*\s][^*\n]*)\*(?=$|[\s.,;:!?)])/g, "$1<em>$2</em>").replace(/`([^`\n]+)`/g, "<code>$1</code>");
 function kbMd(text) {
   const lines = String(text ?? "").split("\n"); let html = "", i = 0;
   const special = /^(\||\d+\.\s|[-*]\s)/;
@@ -2387,7 +2392,7 @@ function pickSet(name){
 }
 const narrow = matchMedia("(max-width: 920px)");
 $("#queue").addEventListener("click", e => { const b = e.target.closest(".qitem"); if (!b) return; curId = b.dataset.id; phoneOpen = true; renderQueue(); renderDetail();
-  if (narrow.matches) $("#triage .desk").scrollIntoView({block: "start"}); });
+  if (narrow.matches) $("#detail").scrollIntoView({block: "start"}); });
 document.querySelectorAll("#set-seg button").forEach(b => b.addEventListener("click", () => pickSet(b.dataset.set)));
 $("#queue").addEventListener("click", e => { const v = e.target.closest("[data-view]"); if (!v) return; curView = v.dataset.view; renderQueue(); $(`#queue [data-view="${curView}"]`)?.focus(); });
 // Requests raised in the portal (another tab) show up here live.

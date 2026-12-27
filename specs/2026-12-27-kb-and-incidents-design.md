@@ -193,3 +193,10 @@ Class names, exact copy beyond the strings quoted above, how the two indexes sha
 - Incidents stay inside one queue.
 - Gaps come only from Keeper handoffs, not from submitted requests.
 - The spec lives in `specs/`, because `docs/` holds the help articles.
+
+## Notes from the build
+
+- Which requests belong to an incident is stored on each request (`state.incident`), not as a list on the incident, so there is one source of truth.
+- Unlinking the last request deletes the incident. Reset the queue removes that queue's incidents.
+- The phone layout (queue as a list, ticket as its own view) applies under 920px, the width where the desk already drops to one column.
+- Article text also renders `*italic*`, because the built-in articles use it.

@@ -5,7 +5,7 @@
    usage counts all live in the desk store, so they stay in that visitor's browser. */
 const kbEsc = s => String(s ?? "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
 // Bold and code only. The text is escaped first, so nothing a visitor types becomes live HTML.
-const kbInline = s => kbEsc(s).replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>").replace(/`([^`\n]+)`/g, "<code>$1</code>");
+const kbInline = s => kbEsc(s).replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>").replace(/(^|[\s(])\*([^*\s][^*\n]*)\*(?=$|[\s.,;:!?)])/g, "$1<em>$2</em>").replace(/`([^`\n]+)`/g, "<code>$1</code>");
 function kbMd(text) {
   const lines = String(text ?? "").split("\n"); let html = "", i = 0;
   const special = /^(\||\d+\.\s|[-*]\s)/;

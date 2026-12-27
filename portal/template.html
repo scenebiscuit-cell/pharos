@@ -844,7 +844,7 @@ FORM: One single-column help conversation in the same visual system as the agent
       $("#art-detail").innerHTML = `<div class="card">
         <a href="#articles" class="dark-note">← All articles</a>
         <h3 style="margin:8px 0 0;font:700 clamp(22px, 3vw, 28px)/1.15 var(--display)">${escH(a.title)}</h3>
-        <p class="dark-note" style="margin:4px 0 0">${escH(a.category || "Other")}</p>
+        ${(a.category || "Other") === a.title ? "" : `<p class="dark-note" style="margin:4px 0 0">${escH(a.category || "Other")}</p>`}
         <div class="art-body">${sections.map(c => `${c.heading === "Overview" ? "" : `<h4>${escH(c.heading)}</h4>`}${kbMd(c.text)}`).join("")}</div>
         <div class="helpful" role="group" aria-labelledby="helpful-q">${voted.has(a.slug) ? `<span role="status">Thanks for telling us.</span>`
           : `<b id="helpful-q">Was this helpful?</b><button type="button" data-helpful="yes">Yes</button><button type="button" data-helpful="no">No</button>`}</div>
