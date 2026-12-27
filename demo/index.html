@@ -115,6 +115,19 @@ a.bandbtn{text-decoration:none;display:inline-flex;align-items:center}
 .stat b i{font-style:normal;font-size:.5em;color:var(--band-soft);font-weight:600;margin-left:2px}
 .stat span{display:block;font-size:13px;color:var(--band-soft);margin-top:4px;max-width:190px}
 
+/* Slim masthead: once a tab is chosen the header shrinks to one line, so the tool is on screen without scrolling.
+   Clicking the product name brings the full header back. */
+#band-home{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;padding:0;margin:0;text-align:left;cursor:default}
+.band.slim #band-home{cursor:pointer}
+.band.slim #band-home:hover{color:var(--band-hi)}
+.band.slim .band-in{padding-block:9px;gap:6px 24px;align-items:center}
+.band.slim .band-copy{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:4px 20px;flex:1 1 auto}
+.band.slim .band-title{margin-top:0;align-items:center;gap:9px}
+.band.slim h1{font-size:22px}
+.band.slim .lighthouse{width:18px;filter:none}
+.band.slim .band-copy>p,.band.slim .band-meta,.band.slim .stats,.band.slim .sea,.band.slim .eb-sep,.band.slim .seabtn{display:none}
+@media (max-width:640px){ .band.slim .eyebrow{display:none} }
+
 /* ---------- frosted sticky nav ---------- */
 .secnav{position:sticky;top:0;z-index:20;background:color-mix(in srgb, var(--paper) 78%, transparent);border-bottom:1px solid var(--rule);
   -webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
@@ -491,7 +504,7 @@ details.data .evalt{padding:0 14px 12px}
 @media (max-width:640px){ .portal-link .lbl-s{display:inline} }
 .back-q{display:none}
 .view-cust{font-size:13px}
-@media (max-width:860px){ .back-q{display:inline-block} #detail{scroll-margin-top:72px} #queue{scroll-margin-top:72px} }
+
 @media (max-width:640px){
   /* compact header: stats in one row instead of three stacked cards */
   .band-in{padding-block:22px 26px;gap:18px}
@@ -606,6 +619,45 @@ section.view{gap:18px}
 .kbt-edit .internal{max-width:76ch;margin:0}
 .kbt-err{margin:0;color:var(--fail);font-weight:600;font-size:14px}
 @media (max-width:920px){ .kbt.mac-work{grid-template-columns:minmax(0,1fr)} .kbt .mac-side{position:static;max-height:none;border-right:0;border-bottom:2px solid var(--ink)} .kbt-art,.kbt-edit{padding:18px 16px 22px} }
+/* ticket: a one-line verdict, the macro note inside the composer, incidents, and grouped details */
+.verdict{grid-template-columns:auto minmax(0,1fr);gap:6px 14px;padding:8px 12px;border-top-width:1px;border-left-width:5px}
+.verdict .stamp{font-size:13px;letter-spacing:.1em;padding:5px 9px 4px;border-radius:4px;transform:none;box-shadow:none;animation:none}
+.vtext{display:flex;flex-wrap:wrap;gap:1px 10px;align-items:baseline}
+.vtext h3{font-size:15.5px}
+.vtext p{margin:0;font-size:13.5px}
+.vtext .eyebrow{order:3;flex-basis:100%}
+.macro-note{margin:0;border-left:4px solid var(--warn);padding:5px 10px;font-size:13.5px;color:var(--muted);background:var(--tint);border-radius:0 var(--r) var(--r) 0}
+.macro-note .eyebrow{margin-right:6px}
+.inc-banner{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;border:1px solid var(--accent);border-left-width:5px;border-radius:var(--r);background:var(--accent-soft);padding:8px 12px;font-size:14px}
+.inc-chip{font:600 12px/1 var(--f-mono);padding:4px 7px;border-radius:4px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.incident{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:var(--r);background:var(--sheet);min-width:0}
+.incident>b{font-family:var(--f-display);font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+.incident input,.incident select{width:100%;min-width:0;background:var(--tint);border:1.5px solid var(--rule);border-radius:var(--r);padding:7px 9px;min-height:40px}
+.inc-acts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.inc-sim{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:baseline;font-size:13px;line-height:1.4;padding:3px 0}
+.inc-sim .mono{color:var(--muted);font-size:12px}
+.triage-details{border-top:1px solid var(--rule);padding-top:10px}
+.triage-details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:28px}
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;padding-top:10px}
+.tgrid .wide{grid-column:1 / -1}
+/* phones: the queue is a plain list, and a ticket opens as its own view */
+@media (max-width:920px){
+  .back-q{display:inline-block} #detail,#queue{scroll-margin-top:72px}
+  .desk .queue{position:static;max-height:none;overflow:visible;border-right:0}
+  .desk.ticket-open .queue{display:none}
+  .desk:not(.ticket-open):not(.both) #detail{display:none}
+}
+@media (pointer:coarse), (max-width:640px){
+  .qviews button{min-height:40px;padding-inline:12px}
+  .kb-item a,.note.grounded a{padding:10px 0}
+  .hist-item{padding:10px 0}
+  .triage-details summary{min-height:40px;display:flex;align-items:center}
+}
+@media (max-width:640px){
+  /* nothing smaller than 12px on a phone */
+  .mono{font-size:max(12px,.86em)} kbd,.engine,#set-seg .count{font-size:12px}
+  .eyebrow,.pill,.flag,.watch,.lozenge,.tag,.chip,.fiction,.qviews .count,.hist-item .mono,.inc-sim .mono,.mac-count,.kbt-group,.md th,.md code,.notes code,.kbar-group,.kbar-item .k,.field .eyebrow,.presence .tag,.ev .tag{font-size:12px}
+}
 /* how it works: a connected run of steps, then plain columns; cards only where something is hands-on or measured */
 .flow{gap:22px 0;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 0 4px}
 .step,.step:hover{background:none;border:0;border-radius:0;box-shadow:none;transform:none;padding:42px 18px 0 0}
@@ -635,7 +687,7 @@ section.view{gap:18px}
   .chat-grid.work>.pane+.pane{border-left:0;border-top:1px solid var(--rule)}
   .chat-grid.work .chat{height:min(580px, 76svh)}
   .desk .tri-grid{grid-template-columns:minmax(0,1fr)}
-  .desk .queue{position:static;max-height:360px;border-right:0;border-bottom:2px solid var(--ink)}
+  .desk .queue{position:static;max-height:none;overflow:visible;border-right:0;border-bottom:2px solid var(--ink)}
   .mac-work{grid-template-columns:minmax(0,1fr)}
   .mac-side{position:static;max-height:none;border-right:0;border-bottom:2px solid var(--ink)}
   .mac-list{max-height:320px}
@@ -664,7 +716,7 @@ section.view{gap:18px}
         <span><span class="eb-long">Support operations · </span>AI help desk demo</span>
         <span class="eb-sep" aria-hidden="true">·</span><button class="seabtn" id="seaToggle" type="button" aria-pressed="false" hidden>Pause waves</button>
       </div>
-      <div class="band-title"><svg class="lighthouse" id="lamp" data-ox=".5" data-oy=".22" viewBox="20 6 48 86" aria-hidden="true"><g fill="#f6eedf" stroke="#f6eedf" stroke-width="6.5" stroke-linejoin="round"><path d="M37.5 19.5 A6.5 6.5 0 0 1 50.5 19.5 Z"/><circle cx="44" cy="10.6" r="1.7"/><rect x="38" y="19.5" width="12" height="11.5" rx="1"/><rect x="32.5" y="31" width="23" height="4.5" rx="1.5"/><path d="M36 35.5 L52 35.5 L57 79 L31 79 Z"/><rect x="26.5" y="79" width="35" height="8" rx="2.5"/></g><g stroke="#0c1f4a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M44 13 V11.5" fill="none" stroke-width="2.2"/><circle cx="44" cy="10.6" r="1.7" fill="#0c1f4a"/><path d="M37.5 19.5 A6.5 6.5 0 0 1 50.5 19.5 Z" fill="#0c1f4a"/><rect x="38" y="19.5" width="12" height="11.5" rx="1" fill="#ffe9a3"/><path d="M44 19.5 V31" fill="none" stroke-width="1.8"/><path d="M36 35.5 L52 35.5 L57 79 L31 79 Z" fill="#f6eedf"/><path d="M34.75 46 L53.25 46 L53.99 52.5 L34.01 52.5 Z" fill="#ebc874"/><path d="M32.93 62 L55.07 62 L55.81 68.5 L32.19 68.5 Z" fill="#ebc874"/><rect x="42.4" y="39.5" width="3.2" height="4.8" rx="1.6" fill="#0c1f4a" stroke="none"/><path d="M41 79 V74 A3 3 0 0 1 47 74 V79 Z" fill="#0c1f4a" stroke="none"/><rect x="32.5" y="31" width="23" height="4.5" rx="1.5" fill="#0c1f4a"/><rect x="26.5" y="79" width="35" height="8" rx="2.5" fill="#ebc874"/><path d="M31.5 83 H37 M41 83 H47 M51 83 H56.5" fill="none" stroke-width="1.8"/></g></svg><h1>Pharos Support Desk</h1></div>
+      <div class="band-title"><svg class="lighthouse" id="lamp" data-ox=".5" data-oy=".22" viewBox="20 6 48 86" aria-hidden="true"><g fill="#f6eedf" stroke="#f6eedf" stroke-width="6.5" stroke-linejoin="round"><path d="M37.5 19.5 A6.5 6.5 0 0 1 50.5 19.5 Z"/><circle cx="44" cy="10.6" r="1.7"/><rect x="38" y="19.5" width="12" height="11.5" rx="1"/><rect x="32.5" y="31" width="23" height="4.5" rx="1.5"/><path d="M36 35.5 L52 35.5 L57 79 L31 79 Z"/><rect x="26.5" y="79" width="35" height="8" rx="2.5"/></g><g stroke="#0c1f4a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M44 13 V11.5" fill="none" stroke-width="2.2"/><circle cx="44" cy="10.6" r="1.7" fill="#0c1f4a"/><path d="M37.5 19.5 A6.5 6.5 0 0 1 50.5 19.5 Z" fill="#0c1f4a"/><rect x="38" y="19.5" width="12" height="11.5" rx="1" fill="#ffe9a3"/><path d="M44 19.5 V31" fill="none" stroke-width="1.8"/><path d="M36 35.5 L52 35.5 L57 79 L31 79 Z" fill="#f6eedf"/><path d="M34.75 46 L53.25 46 L53.99 52.5 L34.01 52.5 Z" fill="#ebc874"/><path d="M32.93 62 L55.07 62 L55.81 68.5 L32.19 68.5 Z" fill="#ebc874"/><rect x="42.4" y="39.5" width="3.2" height="4.8" rx="1.6" fill="#0c1f4a" stroke="none"/><path d="M41 79 V74 A3 3 0 0 1 47 74 V79 Z" fill="#0c1f4a" stroke="none"/><rect x="32.5" y="31" width="23" height="4.5" rx="1.5" fill="#0c1f4a"/><rect x="26.5" y="79" width="35" height="8" rx="2.5" fill="#ebc874"/><path d="M31.5 83 H37 M41 83 H47 M51 83 H56.5" fill="none" stroke-width="1.8"/></g></svg><h1><button type="button" id="band-home" tabindex="-1">Pharos Support Desk</button></h1></div>
       <p><b>A light for every question.</b> Named for the Pharos, the lighthouse of ancient Alexandria. AI support ops for a small project-management software company: a help chat that answers only from the docs, ticket triage that drafts on-policy replies, and a macro library.</p>
       <div class="band-meta">
         <span>Created by <b>Nick Lax</b></span>
@@ -733,7 +785,7 @@ section.view{gap:18px}
 
   <!-- TRIAGE -->
   <section class="view" id="triage" role="tabpanel" aria-labelledby="tab-triage" hidden>
-    <div class="sec-head"><h2>Agent desk <span>Triage, reply, resolve</span></h2><p>Requests from the help portal and email land in <b>Live requests</b>. Every ticket gets a category, priority, sentiment, churn-risk flag, a routing team, the best macro, an SLA clock, and a draft reply grounded in the docs. Filter the queue by view, see the customer's other requests, and get a warning when a teammate is already replying. Refunds, outages, and security reports are flagged for a person before anything is sent.</p></div>
+    <div class="sec-head"><h2>Agent desk <span>Triage, reply, resolve</span></h2><p>Every request arrives triaged, with a reply drafted from the help articles. Refunds, outages and security reports wait for a person.</p></div>
     <div class="desk work">
     <div class="tri-top">
       <div class="seg" id="set-seg">
@@ -1244,7 +1296,8 @@ function makeSeaLife() {
     }
   }
   function loop(now){ if (!running) return; draw((now - t0)/1000); raf = requestAnimationFrame(loop); }
-  function update(){ const go = !still && !paused && !scrolling && visible && !document.hidden; if (go && !running){ running = true; raf = requestAnimationFrame(loop); } else if (!go && running){ running = false; cancelAnimationFrame(raf); } }
+  addEventListener("bandchange", () => update());
+  function update(){ const go = !still && !paused && !scrolling && visible && !document.hidden && !band.classList.contains("slim"); if (go && !running){ running = true; raf = requestAnimationFrame(loop); } else if (!go && running){ running = false; cancelAnimationFrame(raf); } }
   new ResizeObserver(size).observe(band);
   if ("IntersectionObserver" in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; update(); }).observe(band);
   document.addEventListener("visibilitychange", update);
@@ -1280,7 +1333,21 @@ function makeSeaLife() {
 
 /* ---------- tabs ---------- */
 const TABS = ["chat","triage","reports","macros","kb","how"];
+const bandEl = document.querySelector(".band");
+function setSlim(v){
+  if (bandEl.classList.contains("slim") === v) return;
+  const before = bandEl.offsetHeight, home = $("#band-home");
+  bandEl.classList.toggle("slim", v);
+  home.tabIndex = v ? 0 : -1;
+  if (v) home.setAttribute("aria-label", "Pharos Support Desk. Show the full header"); else home.removeAttribute("aria-label");
+  // Keep what the visitor was looking at in place when the header above it changes height.
+  if (!v) window.scrollTo(0, 0);
+  else if (window.scrollY > 0) window.scrollTo(0, Math.max(0, window.scrollY - (before - bandEl.offsetHeight)));
+  window.dispatchEvent(new Event("bandchange"));
+}
+$("#band-home").addEventListener("click", () => setSlim(false));
 function showTab(id, setHash = true){
+  if (setHash) setSlim(true);
   TABS.forEach(t => { $("#"+t).hidden = t!==id; $("#tab-"+t).setAttribute("aria-selected", t===id); });
   if (setHash) try { history.replaceState(null,"","#"+id); } catch {}
   window.onTabShown?.(id);
@@ -1288,6 +1355,7 @@ function showTab(id, setHash = true){
 TABS.forEach(t => $("#tab-"+t).addEventListener("click", ()=>showTab(t)));
 /* Don't write #chat on first load: a fragment in the URL at load end makes the browser jump past the masthead. */
 showTab(TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "chat", false);
+if (TABS.includes(location.hash.slice(1))) setSlim(true);
 addEventListener("hashchange", () => { const h = location.hash.slice(1); if (TABS.includes(h)) showTab(h); });
 
 /* ---------- help chat ---------- */
@@ -1872,7 +1940,7 @@ function goTicket(set, id){
   curSet = set; document.querySelectorAll("#set-seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.set === set));
   const t = setData().tickets.find(x => x.id === id);
   if (t && !inView(curView, t)) curView = "all";
-  curId = id; showTab("triage"); renderQueue(); renderDetail();
+  curId = id; phoneOpen = true; showTab("triage"); renderQueue(); renderDetail();
 }
 
 /* ---------- routing: the team a ticket goes to, and the rules that sent it there ---------- */
@@ -1968,6 +2036,39 @@ if (pchan){
   addEventListener("pagehide", () => { try { pchan.postMessage({tab: TAB_ID, id: null}); } catch {} });
 }
 
+/* ---------- incidents: several requests about one problem, updated together ----------
+   Like linking requests to an incident in Jira Service Management. An incident belongs to one queue. Which
+   requests belong to it is stored on each request (state.incident), so there is one source of truth. */
+const ALL_TEMPLATE = "Hi {first name},\n\nThank you for contacting Pharos. \n\nBest,\nAlex\nPharos Support";
+let incDraft = null;       // the ticket whose "name this incident" box is open
+const incidentOf = t => { const id = Desk.stateOf(t).incident; return id ? Desk.data.incidents.find(i => i.id === id) || null : null; };
+const queueOf = set => set === "live" ? Desk.data.requests : (D.sets[set]?.tickets || []);
+const linkedTickets = inc => queueOf(inc.set).filter(t => Desk.data.state[t.id]?.incident === inc.id);
+function similarTickets(t, r){
+  return queueOf(curSet).filter(x => x.id !== t.id && !isHandled(x) && !Desk.stateOf(x).incident && resultFor(x.id)?.category === r.category).slice(0, 5);
+}
+function incidentHTML(t, r){
+  const inc = incidentOf(t);
+  if (inc){
+    const others = linkedTickets(inc).filter(x => x.id !== t.id), similar = inc.status === "open" ? similarTickets(t, r) : [];
+    return `<div class="incident" data-inc="${esc(inc.id)}"><span class="eyebrow">Incident</span>
+      <b><span class="mono">${esc(inc.id)}</span> ${esc(inc.title)}</b>
+      <span><span class="lozenge" data-s="${inc.status === "open" ? "progress" : "resolved"}">${inc.status === "open" ? "Open" : "Resolved"}</span> <span class="note">${others.length + 1} linked request${others.length ? "s" : ""}</span></span>
+      ${others.length ? `<div class="hist">${others.map(x => { const xs = Desk.stateOf(x);
+        return `<button type="button" class="hist-item" data-go="${esc(inc.set)}" data-id="${esc(x.id)}"><span class="mono">${esc(x.id)}</span> ${esc(x.subject)} <span class="lozenge" data-s="${xs.status}">${STATUS[xs.status]}</span></button>`; }).join("")}</div>` : ""}
+      ${similar.length ? `<div class="hist"><span class="eyebrow">Similar open requests</span>${similar.map(x =>
+        `<div class="inc-sim"><span><span class="mono">${esc(x.id)}</span> ${esc(x.subject)}</span><button type="button" class="linkbtn" data-inc-add="${esc(x.id)}" aria-label="Link ${esc(x.id)} to ${esc(inc.id)}">Link</button></div>`).join("")}</div>` : ""}
+      <span class="inc-acts"><button type="button" class="linkbtn" data-inc-unlink>Unlink this request</button>${inc.status === "resolved" ? `<button type="button" class="linkbtn" data-inc-reopen>Reopen incident</button>` : ""}</span></div>`;
+  }
+  const open = Desk.data.incidents.filter(i => i.set === curSet && i.status === "open");
+  return `<div class="incident"><span class="eyebrow">Incident</span>
+    ${incDraft === t.id ? `<label class="sr-only" for="inc-title">Incident title</label><input id="inc-title" maxlength="120" autocomplete="off" value="${esc(t.subject)}">
+      <span class="inc-acts"><button type="button" class="btn" data-inc-create>Create incident</button><button type="button" class="linkbtn" data-inc-cancel>Cancel</button></span>`
+      : `<span class="note">Several customers with the same problem? Link their requests and update them together.</span><button type="button" class="linkbtn" data-inc-new>Create incident from this request</button>`}
+    ${open.length ? `<label class="sr-only" for="inc-link">Link to an open incident</label><select id="inc-link"><option value="">Link to an open incident…</option>${open.map(i => `<option value="${esc(i.id)}">${esc(i.id)}: ${esc(i.title)}</option>`).join("")}</select>` : ""}
+  </div>`;
+}
+
 function renderQueue(){
   const liveOpen = Desk.data.requests.filter(t => !isHandled(t)).length;
   const lb = document.querySelector('#set-seg [data-set="live"]');
@@ -1990,7 +2091,7 @@ function renderQueue(){
   $("#queue").innerHTML = tools + `<div class="qprog"><span><b>${k} of ${n}</b> handled${k && k<n ? " · next up is at the top" : ""}</span><div class="bar"><i style="width:${n?Math.round(k/n*100):0}%"></i></div>${viewsHTML(rows)}</div>` +
     (shown.length ? "" : `<p class="qnone">Nothing in this view.</p>`) + shown.map(({t,r})=>{ const st = Desk.stateOf(t), done = isHandled(t), sla = live ? slaState(t, r) : null;
       return `<button class="qitem${done?" done":""}" data-id="${t.id}" data-p="${r.priority}" aria-current="${t.id===curId}">
-      <span class="row"><span class="pill p-${r.priority}">${r.priority}</span>${catChip(r.category)}${r.churn_risk?'<span class="flag">churn risk</span>':""}${live || st.status!=="open" ? `<span class="lozenge" data-s="${st.status}">${STATUS[st.status]}</span>` : ""}<span class="watch" hidden></span></span>
+      <span class="row"><span class="pill p-${r.priority}">${r.priority}</span>${catChip(r.category)}${r.churn_risk?'<span class="flag">churn risk</span>':""}${live || st.status!=="open" ? `<span class="lozenge" data-s="${st.status}">${STATUS[st.status]}</span>` : ""}${st.incident ? `<span class="inc-chip">${esc(st.incident)}</span>` : ""}<span class="watch" hidden></span></span>
       <span class="subj">${esc(t.subject)}</span><span class="who"><span class="mono">${t.id}</span> · ${esc(t.customer.business || t.customer.name)}${live ? ` · via ${esc(t.channel)} · ${ago(t.created_at)}` : ""}${sla && !done ? ` · <span class="sla ${sla.cls}">${sla.text}</span>` : ""}</span></button>`; }).join("");
   bindQueueTools(); paintPresence();
 }
@@ -2031,16 +2132,25 @@ function composerHTML(t, r, st){
   const d = drafts[t.id] || (drafts[t.id] = {reply: draftText(r), note: "", mode: "reply"});
   if (r.category === "spam") return `<div class="composer-box"><p class="note">This looks like a vendor pitch, so there's nothing to reply to.</p>
     <div class="draft-actions"><button class="btn primary" data-close>Close as spam</button></div></div>`;
-  const ph = /\[[^\]]+\]/.test(d.reply);
+  const ph = /\[[^\]]+\]/.test(d.reply), mac = MACROS[r.macro_id];
+  const inc = incidentOf(t), linked = inc ? linkedTickets(inc).filter(x => Desk.stateOf(x).status !== "closed") : [];
+  if (d.mode === "all" && !inc) d.mode = "reply";
+  if (inc && d.all === undefined) d.all = ALL_TEMPLATE;
+  const label = {reply:"Reply to customer", note:"Internal note", all:"Update for every linked request"}[d.mode];
   return `<div class="composer-box" data-mode="${d.mode}">
     <div class="ctabs" role="tablist" aria-label="Respond">
       <button role="tab" type="button" data-mode="reply" aria-selected="${d.mode==="reply"}">Reply to customer</button>
       <button role="tab" type="button" data-mode="note" aria-selected="${d.mode==="note"}">Add internal note</button>
+      ${inc ? `<button role="tab" type="button" data-mode="all" aria-selected="${d.mode==="all"}">Update all linked (${linked.length})</button>` : ""}
     </div>
-    <label class="sr-only" for="cmp">${d.mode==="reply"?"Reply to customer":"Internal note"}</label>
-    <textarea id="cmp" rows="${d.mode==="reply"?11:4}" placeholder="${d.mode==="reply"?"Write a reply the customer will see":"Only agents see internal notes"}">${esc(d.mode==="reply"?d.reply:d.note)}</textarea>
+    ${d.mode==="reply" && mac?.internal_note ? `<p class="macro-note"><span class="eyebrow">Macro note on ${mac.id}</span>${esc(mac.internal_note)}</p>` : ""}
+    ${d.mode==="all" ? `<p class="note">Goes to ${linked.length} linked request${linked.length === 1 ? "" : "s"} as a reply from you. <b>{first name}</b> becomes each customer's first name.</p>` : ""}
+    <label class="sr-only" for="cmp">${label}</label>
+    <textarea id="cmp" rows="${d.mode==="note"?4:11}" placeholder="${d.mode==="note"?"Only agents see internal notes":"Write a reply the customer will see"}">${esc(d[d.mode] || "")}</textarea>
     <div class="draft-h">
-      ${d.mode==="reply" ? `<button class="btn primary" data-send>Send reply</button><button class="btn" data-send data-resolve>Send and resolve</button>` : `<button class="btn primary" data-note>Save note</button>`}
+      ${d.mode==="reply" ? `<button class="btn primary" data-send>Send reply</button><button class="btn" data-send data-resolve>Send and resolve</button>`
+        : d.mode==="all" ? `<button class="btn primary" data-send-all>Send update to all</button><button class="btn" data-send-all data-resolve>Send and resolve incident</button>`
+        : `<button class="btn primary" data-note>Save note</button>`}
       <span class="engine">${d.mode==="reply" ? "Drafted by " + esc(r.engine==="rules"?"the offline rules engine":r.engine) : ""}</span>
       ${d.mode==="reply" ? `<span class="draft-actions">
         <button class="btn" data-copy>Copy</button>
@@ -2062,26 +2172,29 @@ function sideHTML(t, r, st){
       <select id="st-sel" ${curSet==="own"?"disabled":""}>${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${k===st.status?"selected":""}>${v}</option>`).join("")}</select></label>
     ${row("Assignee", st.assignee ? `<span class="avatar" aria-hidden="true">A</span>${esc(st.assignee)}` : `Unassigned ${curSet!=="own"?'<button class="linkbtn" data-assign>Assign to me</button>':""}`)}
     <div class="sla-box ${sla.cls}"><span class="eyebrow">Time to first response</span><b>${esc(sla.text)}</b><span class="note">${esc(sla.why)}</span></div>
-    ${routeHTML(t, r)}${st.csat ? ratingHTML(st.csat) : ""}
-    ${row("Request type", esc(t.request_type || (t.channel==="chat"?"Chat":"Emailed request")))}
-    ${row("Priority", `<span class="pill p-${r.priority}">${r.priority}</span>`)}
-    ${row("Category", catChip(r.category))}
-    ${row("Sentiment", esc(r.sentiment))}
-    ${row("Churn risk", r.churn_risk ? '<span class="flag">Yes</span>' : "No")}
-    ${row("Confidence", `${Math.round((+r.confidence||0)*100)}%`)}
-    ${row("Macro", `<span class="mono">${r.macro_id}</span> ${esc(r.macro_title)}`)}
-    <div class="srow"><span class="eyebrow">Labels</span><span class="tags">${r.tags.map(x=>`<span class="chip">#${esc(x)}</span>`).join("")}</span></div>
+    ${curSet!=="own" && r.category!=="spam" ? incidentHTML(t, r) : ""}
     <div class="kb"><span class="eyebrow">Knowledge base</span>
       ${kb.length ? kb.map(h=>`<div class="kb-item"><a href="#kb" data-kb-open="${esc(h.c.slug)}">${esc(h.c.title)}</a><span class="note">${esc(h.c.heading)}</span>
         ${curSet!=="own" && r.category!=="spam" ? `<button class="linkbtn" data-share="${esc(h.c.slug)}" data-title="${esc(h.c.title)}" data-url="${esc(portalArticleUrl(h.c.slug))}">Share with customer</button>` : ""}</div>`).join("")
         : '<p class="note">No closely matching articles.</p>'}
       ${curSet!=="own" && r.category!=="spam" ? `<button class="linkbtn" type="button" data-draft-article>Draft article from this ticket</button>` : ""}
     </div>
+    ${routeHTML(t, r)}${st.csat ? ratingHTML(st.csat) : ""}
+    <details class="triage-details"><summary>Triage details</summary><div class="tgrid">
+      ${row("Request type", esc(t.request_type || (t.channel==="chat"?"Chat":"Emailed request")))}
+      ${row("Priority", `<span class="pill p-${r.priority}">${r.priority}</span>`)}
+      ${row("Category", catChip(r.category))}
+      ${row("Sentiment", esc(r.sentiment))}
+      ${row("Churn risk", r.churn_risk ? '<span class="flag">Yes</span>' : "No")}
+      ${row("Confidence", `${Math.round((+r.confidence||0)*100)}%`)}
+      <div class="srow wide"><span class="eyebrow">Macro</span><span><span class="mono">${r.macro_id}</span> ${esc(r.macro_title)}</span></div>
+      <div class="srow wide"><span class="eyebrow">Labels</span><span class="tags">${r.tags.map(x=>`<span class="chip">#${esc(x)}</span>`).join("")}</span></div>
+    </div></details>
   </aside>`;
 }
 function renderDetail(){
   if (presFor !== curId){ presFor = curId; myTyping = false; }
-  beat();
+  beat(); syncPhone();
   let t, r;
   if (curSet === "own"){ t = ownTicket; r = ownResult; }
   else { t = setData().tickets.find(x=>x.id===curId); r = t && resultFor(curId); }
@@ -2091,23 +2204,24 @@ function renderDetail(){
       <p>Every customer in this queue has an answer. The light's on, and nobody's waiting.</p>
       ${curSet!=="live" ? '<button class="btn" id="reset-queue">Reset the queue</button>' : ""}</div>`;
     const rq = $("#reset-queue");
-    if (rq) rq.addEventListener("click", () => { Desk.update(m => { for (const x of setData().tickets) delete m.state[x.id]; }); curId = nextOpen(null); renderQueue(); renderDetail(); });
+    if (rq) rq.addEventListener("click", () => { Desk.update(m => { for (const x of setData().tickets) delete m.state[x.id]; m.incidents = (m.incidents || []).filter(i => i.set !== curSet); }); curId = nextOpen(null); renderQueue(); renderDetail(); });
     return;
   }
   if (!t || !r){ $("#detail").innerHTML = `<div class="detail"><p class="note">Pick a ticket from the queue.</p></div>`; return; }
   const st = curSet === "own" ? {status:"open", assignee:null, thread:[{who:"customer", name:t.customer.name, text:t.body, at:new Date().toISOString()}]} : Desk.stateOf(t);
-  const m = MACROS[r.macro_id];
+  const m = MACROS[r.macro_id], inc = curSet === "own" ? null : incidentOf(t);
   $("#detail").innerHTML = `<div class="issue">
     <div class="detail issue-main">
       ${curSet !== "own" ? `<button type="button" class="linkbtn back-q" data-backq>← Back to the queue</button>` : ""}
       <div class="d-head"><span class="eyebrow">${esc(t.id)} · via ${esc(t.channel)} · ${t.customer.plan==="None" || !t.customer.plan ? "not a customer" : esc(t.customer.plan) + " plan"}</span>
         <h2>${esc(t.subject)}</h2>${curSet === "live" && t.channel === "portal" ? `<a class="linkbtn view-cust" href="portal/#request/${esc(t.id)}" target="_blank" rel="noopener">View as customer ↗</a>` : ""}<span class="who">${esc(t.customer.name)}${t.customer.business ? ", " + esc(t.customer.business) : ""}${t.customer.email ? ` · <span class="mono">${esc(t.customer.email)}</span>` : ""}</span></div>
+      ${inc ? `<div class="inc-banner">Part of <b><span class="mono">${esc(inc.id)}</span></b><span>${linkedTickets(inc).length} linked request${linkedTickets(inc).length === 1 ? "" : "s"}</span><span class="lozenge" data-s="${inc.status === "open" ? "progress" : "resolved"}">${inc.status === "open" ? "Open" : "Resolved"}</span></div>` : ""}
       <div class="presence" id="presence" role="status" hidden></div>
-      ${timelineHTML(t, st)}
-      ${r.summary && r.summary !== t.subject ? `<div><span class="eyebrow">Summary for the agent</span><div style="margin-top:4px">${esc(r.summary)}</div></div>` : ""}
       ${verdictHTML(r)}
-      ${m?.internal_note ? `<div class="internal"><span class="eyebrow">Macro note on ${m.id}</span><br>${esc(m.internal_note)}</div>` : ""}
+      ${timelineHTML(t, st)}
+      ${curSet==="own" && m?.internal_note ? `<div class="internal"><span class="eyebrow">Macro note on ${m.id}</span><br>${esc(m.internal_note)}</div>` : ""}
       ${composerHTML(t, r, st)}
+      ${r.summary && r.summary !== t.subject ? `<div><span class="eyebrow">Summary for the agent</span><div style="margin-top:4px">${esc(r.summary)}</div></div>` : ""}
       ${curSet==="own" ? `<div><div class="draft-h"><h3>Draft reply</h3><span class="engine">${esc(r.engine==="rules"?"Offline rules engine":r.engine)}</span><span class="draft-actions">
         <button class="btn cloud-only" data-cloud ${cloudOn?"":"hidden"}>Draft with AI</button><button class="btn ai-only" data-ai ${sample?"":"hidden"}>Draft with Claude</button><button class="btn local-only" data-local ${localModel?"":"hidden"}>Draft with local AI</button></span></div>
         <div class="draft">${r.draft_reply ? esc(r.draft_reply).replace(/\[\[fill in: ([^\]]+)\]\]/g,'<span class="fillin">$1</span>') : '<span class="note">No reply. Closed as spam.</span>'}</div></div>` : ""}
@@ -2115,13 +2229,20 @@ function renderDetail(){
     </div>
     ${sideHTML(t, r, st)}
   </div>`;
-  bindDetail(t, r); paintPresence();
+  bindDetail(t, r); paintPresence(); syncPhone();
+}
+// Phones show either the queue or one ticket. With nothing to open (inbox zero, Try your own), both stay visible.
+let phoneOpen = false;
+function syncPhone(){
+  const d = document.querySelector("#triage .desk"); if (!d?.classList) return;
+  d.classList.toggle("ticket-open", phoneOpen && curSet !== "own" && curId !== null);
+  d.classList.toggle("both", curSet === "own" || curId === null);
 }
 function bindDetail(t, r){
   const q = s => $("#detail " + s), d = drafts[t.id];
-  q("[data-backq]")?.addEventListener("click", () => { $("#queue").scrollIntoView({block: "start"}); $(`#queue .qitem[data-id="${t.id}"]`)?.focus(); });
+  q("[data-backq]")?.addEventListener("click", () => { phoneOpen = false; syncPhone(); const row = $(`#queue .qitem[data-id="${t.id}"]`); row?.scrollIntoView({block: "center"}); row?.focus({preventScroll: true}); });
   const ta = q("#cmp");
-  if (ta) ta.addEventListener("input", () => { d[d.mode === "reply" ? "reply" : "note"] = ta.value; if (d.mode === "reply") setTyping(true); });
+  if (ta) ta.addEventListener("input", () => { d[d.mode] = ta.value; if (d.mode !== "note") setTyping(true); });
   document.querySelectorAll("#detail [data-go]").forEach(b => b.addEventListener("click", () => goTicket(b.dataset.go, b.dataset.id)));
   document.querySelectorAll("#detail .ctabs [data-mode]").forEach(b => b.addEventListener("click", () => { d.mode = b.dataset.mode; renderDetail(); $("#cmp")?.focus(); }));
   const snapshot = () => JSON.stringify(Desk.data.state[t.id] || null);
@@ -2143,6 +2264,57 @@ function bindDetail(t, r){
       if (resolve) s.thread.push({who:"system", text:"Resolved by Alex", at:now}); });
     drafts[t.id] = {reply:"", note:"", mode:"reply"}; setTyping(false);
     finish(`Reply sent to ${t.customer.name.split(" ")[0]}. Status: ${STATUS[to]}.`, snap, prev);
+  }));
+  // Incidents: create, link, unlink, and one update for every linked request.
+  const sys = (st2, text) => st2.thread.push({who:"system", text, at:new Date().toISOString()});
+  const redraw = () => { renderQueue(); renderDetail(); };
+  const linkTo = (x, id) => Desk.update(m => { const s2 = Desk.ensure(m, x); s2.incident = id; sys(s2, `Linked to incident ${id}`); });
+  q("[data-inc-new]")?.addEventListener("click", () => { incDraft = t.id; renderDetail(); const i = $("#inc-title"); i?.focus(); i?.select(); });
+  q("[data-inc-cancel]")?.addEventListener("click", () => { incDraft = null; renderDetail(); });
+  const createInc = () => {
+    const title = ($("#inc-title")?.value || "").trim().slice(0, 120) || t.subject; let id;
+    Desk.update(m => { m.incSeq = (m.incSeq || 0) + 1; id = `INC-${m.incSeq}`; m.incidents.push({id, set: curSet, title, status: "open", created_at: new Date().toISOString()}); });
+    linkTo(t, id); incDraft = null; redraw(); toast(`${id} created. Link the other requests about it, then update them together.`);
+  };
+  q("[data-inc-create]")?.addEventListener("click", createInc);
+  q("#inc-title")?.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); createInc(); } });
+  q("#inc-link")?.addEventListener("change", e => { if (!e.target.value) return; linkTo(t, e.target.value); incDraft = null; redraw(); });
+  document.querySelectorAll("#detail [data-inc-add]").forEach(b => b.addEventListener("click", () => {
+    const x = queueOf(curSet).find(y => y.id === b.dataset.incAdd), inc = incidentOf(t); if (!x || !inc) return;
+    linkTo(x, inc.id); redraw(); toast(`${x.id} linked to ${inc.id}.`);
+  }));
+  q("[data-inc-unlink]")?.addEventListener("click", () => {
+    const inc = incidentOf(t); if (!inc) return;
+    Desk.update(m => { const s2 = Desk.ensure(m, t); delete s2.incident; sys(s2, `Unlinked from incident ${inc.id}`);
+      if (!queueOf(inc.set).some(y => m.state[y.id]?.incident === inc.id)) m.incidents = m.incidents.filter(i => i.id !== inc.id); });
+    if (d) d.mode = "reply"; redraw();
+  });
+  q("[data-inc-reopen]")?.addEventListener("click", () => { const inc = incidentOf(t); Desk.update(m => { const i = m.incidents.find(y => y.id === inc.id); i.status = "open"; delete i.resolved_at; }); redraw(); });
+  document.querySelectorAll("#detail [data-send-all]").forEach(send => send.addEventListener("click", () => {
+    const text = (ta?.value || "").trim(), resolve = send.hasAttribute("data-resolve"), inc = incidentOf(t);
+    if (!text || !inc){ ta?.focus(); return; }
+    const rival = watchers(t.id).find(w => w.typing);
+    if (rival && send.dataset.clash !== "1"){ send.dataset.clash = "1"; send.textContent = `${rival.short} is replying. Send anyway?`; return; }
+    if (/\[[^\]]+\]/.test(text) && send.dataset.sure !== "1"){ send.dataset.sure = "1"; send.textContent = "Send with [brackets]?"; return; }
+    const list = linkedTickets(inc).filter(x => Desk.stateOf(x).status !== "closed"), now = new Date().toISOString();
+    const snap = {states: list.map(x => [x.id, JSON.stringify(Desk.data.state[x.id] || null)]), inc: JSON.stringify(inc), draft: {...d}, id: t.id, set: curSet};
+    Desk.update(m => {
+      for (const x of list){
+        const s2 = Desk.ensure(m, x), first = x.customer?.anonymous ? "there" : (x.customer?.name || "").trim().split(" ")[0] || "there";
+        s2.thread.push({who:"agent", name:"Alex", text: text.replace(/\{first name\}/gi, first), at: now});
+        s2.first_response_at ||= now; s2.assignee = "Alex"; s2.status = resolve ? "resolved" : "progress";
+        if (resolve) s2.thread.push({who:"system", text:"Resolved by Alex", at: now});
+      }
+      if (resolve){ const i = m.incidents.find(y => y.id === inc.id); i.status = "resolved"; i.resolved_at = now; }
+    });
+    drafts[t.id] = {...d, all: ALL_TEMPLATE, mode: "reply"}; setTyping(false);
+    if (resolve) curId = nextOpen(t.id);
+    redraw();
+    toast(`Update sent to ${list.length} linked request${list.length === 1 ? "" : "s"}.${resolve ? ` ${inc.id} resolved.` : ""}`, {label:"Undo", run: () => {
+      Desk.update(m => { for (const [id, v] of snap.states){ const o = JSON.parse(v); if (o) m.state[id] = o; else delete m.state[id]; }
+        const i = m.incidents.findIndex(y => y.id === inc.id), old = JSON.parse(snap.inc); if (i >= 0) m.incidents[i] = old; else m.incidents.push(old); });
+      drafts[snap.id] = snap.draft; curSet = snap.set; curId = snap.id; redraw();
+    }});
   }));
   const note = q("[data-note]");
   if (note) note.addEventListener("click", () => {
@@ -2206,14 +2378,14 @@ function bindOwn(){
   });
 }
 function pickSet(name){
-  curSet = name; document.querySelectorAll("#set-seg button").forEach(x=>x.setAttribute("aria-pressed", x.dataset.set===name));
+  phoneOpen = false; curSet = name; document.querySelectorAll("#set-seg button").forEach(x=>x.setAttribute("aria-pressed", x.dataset.set===name));
   if (curSet === "own"){ ownResult = ownResult || rulesTriage(ownTicket); }
   else { curId = nextOpen(null); }
   renderQueue(); renderDetail();
 }
-const narrow = matchMedia("(max-width: 860px)");
-$("#queue").addEventListener("click", e => { const b = e.target.closest(".qitem"); if (!b) return; curId = b.dataset.id; renderQueue(); renderDetail();
-  if (narrow.matches) $("#detail").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"}); });
+const narrow = matchMedia("(max-width: 920px)");
+$("#queue").addEventListener("click", e => { const b = e.target.closest(".qitem"); if (!b) return; curId = b.dataset.id; phoneOpen = true; renderQueue(); renderDetail();
+  if (narrow.matches) $("#triage .desk").scrollIntoView({block: "start"}); });
 document.querySelectorAll("#set-seg button").forEach(b => b.addEventListener("click", () => pickSet(b.dataset.set)));
 $("#queue").addEventListener("click", e => { const v = e.target.closest("[data-view]"); if (!v) return; curView = v.dataset.view; renderQueue(); $(`#queue [data-view="${curView}"]`)?.focus(); });
 // Requests raised in the portal (another tab) show up here live.

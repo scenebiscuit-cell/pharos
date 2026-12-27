@@ -101,5 +101,88 @@ await portal.goto(B+'portal/#new'); await wait(portal);
 await portal.fill('#rf-subj',subj); await wait(portal,500);
 ok((await text(portal,'#rf-sugs')).includes(subj),'the request form suggests the new article');
 
+/* ---- 5. Linked incidents ---- */
+const state=id=>desk.evaluate(i=>Desk.data.state[i],id);
+const chips=async()=>(await desk.$$('#queue .inc-chip')).length;
+await desk.click('#tab-triage'); await desk.click('#set-seg [data-set="live"]'); await wait(desk,200);
+for (let i=0;i<3;i++){ await desk.click('#sim-email'); await wait(desk,200); }
+await portal.goto(B+'portal/#new'); await wait(portal);
+await portal.fill('#rf-name','Jamie Rivera'); await portal.fill('#rf-email','jamie@rivera.example'); await portal.fill('#rf-subj','New hire cannot open her invite');
+await portal.fill('#rf-body','Our new designer says her invite link does not work. Can you resend it?'); await portal.click('#req-form button[type=submit]'); await wait(portal,400); await wait(desk,400);
+await desk.click('#queue .qitem[data-id="PH-101"]'); await wait(desk,200);
+await desk.click('#detail [data-inc-new]'); await wait(desk,150);
+ok((await desk.inputValue('#inc-title'))==='Invite link expired for new hire','a new incident is named after the request by default');
+await desk.fill('#inc-title','Invite links expiring early <b>'); await desk.click('#detail [data-inc-create]'); await wait(desk,250);
+ok((await chips())===1 && (await text(desk,'#detail .inc-banner')).includes('INC-1') && (await text(desk,'#detail .incident')).includes('Invite links expiring early <b>'),'the request shows its incident in the queue, the banner and the sidebar');
+await desk.click('#queue .qitem[data-id="PH-104"]'); await wait(desk,200);
+await desk.selectOption('#inc-link','INC-1'); await wait(desk,250);
+ok((await chips())===2 && (await text(desk,'#detail .incident')).includes('2 linked requests'),'a second request links to the open incident');
+await desk.click('#detail .ctabs [data-mode="all"]'); await wait(desk,150);
+ok((await text(desk,'#detail .ctabs [data-mode="all"]')).includes('(2)') && (await desk.inputValue('#cmp')).startsWith('Hi {first name},'),'the composer offers one update for both, starting from a template');
+const upd='Hi {first name},\n\nThank you for contacting Pharos. We found the cause and a fix is rolling out now.\n\nBest,\nAlex\nPharos Support';
+await desk.fill('#cmp',upd); await desk.click('#detail [data-send-all]:not([data-resolve])'); await wait(desk,300);
+let a1=await state('PH-101'), a4=await state('PH-104'), a2=await state('PH-102');
+ok(a1.thread.at(-1).text.startsWith('Hi Rachel,') && a4.thread.at(-1).text.startsWith('Hi Jamie,'),'each customer gets the update with their own first name');
+ok(a1.status==='progress' && a4.status==='progress' && !!a4.first_response_at,'both move to In progress');
+ok(!a2.thread.some(e=>e.who==='agent') && !a2.incident,'a request that is not linked is left alone');
+await portal.goto(B+'portal/#request/PH-104'); await wait(portal,500);
+const pt=await text(portal,'#req-detail');
+ok(pt.includes('a fix is rolling out') && pt.includes('Linked to incident INC-1'),'the customer sees the update and that it is linked to an incident');
+ok(!pt.includes('Invite links expiring early') && !pt.includes('Rachel'),'but not the incident title or the other customer');
+await desk.click('#queue .qitem[data-id="PH-104"]'); await wait(desk,150);
+await desk.click('#detail .ctabs [data-mode="all"]'); await desk.fill('#cmp',upd.replace('rolling out now','live')); await desk.click('#detail [data-send-all][data-resolve]'); await wait(desk,300);
+ok((await state('PH-101')).status==='resolved' && (await state('PH-104')).status==='resolved' && (await desk.evaluate(()=>Desk.data.incidents[0].status))==='resolved','Send and resolve incident resolves every linked request and the incident');
+await desk.click('#toast-root button'); await wait(desk,300);
+ok((await state('PH-101')).status==='progress' && (await state('PH-104')).status==='progress' && (await desk.evaluate(()=>Desk.data.incidents[0].status))==='open','Undo puts them all back');
+await desk.click('#detail [data-inc-unlink]'); await wait(desk,250);
+ok((await chips())===1 && !(await state('PH-104')).incident,'a request can be unlinked');
+await desk.click('#set-seg [data-set="sample"]'); await desk.click('#queue .qitem[data-id="T-1019"]'); await wait(desk,200);
+await desk.click('#detail [data-inc-new]'); await desk.click('#detail [data-inc-create]'); await wait(desk,250);
+ok((await desk.$$('#detail [data-inc-add]')).length>=1,'similar open requests in the same category are suggested');
+await desk.click('#detail [data-inc-add]'); await wait(desk,250);
+ok((await chips())===2,'and link with one click');
+await desk.evaluate(()=>{ Desk.update(m=>{ for (const t of D.sets.sample.tickets) Desk.ensure(m,t).status='resolved'; }); pickSet('sample'); }); await wait(desk,200);
+await desk.click('#reset-queue'); await wait(desk,250);
+ok((await chips())===0 && (await desk.evaluate(()=>Desk.data.incidents.filter(i=>i.set==='sample').length))===0 && (await desk.evaluate(()=>Desk.data.incidents.length))===1,'Reset the queue removes that queue\'s incidents and no others');
+
+/* ---- 6. Layout: slim masthead, reply in view, grouped details ---- */
+const ui=await ctx.newPage(); ui.on('pageerror',e=>errs.push(String(e)));
+const bandH=()=>ui.$eval('.band',e=>e.getBoundingClientRect().height);
+await ui.goto(B); await wait(ui,500);
+ok((await bandH())>300,'the full masthead shows on first load');
+await ui.click('#tab-triage'); await wait(ui,250);
+ok((await bandH())<140,'choosing a tab shrinks the masthead: '+Math.round(await bandH())+'px');
+await ui.click('#set-seg [data-set="sample"]'); await wait(ui,200);
+ok((await ui.$eval('#cmp',e=>e.getBoundingClientRect().top))<900,'the reply box is on screen without scrolling');
+ok((await ui.$eval('#detail .verdict',e=>e.getBoundingClientRect().height))<90,'the verdict is a one-line banner');
+ok(await ui.$eval('#detail .composer-box',e=>!!e.querySelector('.macro-note')),'the macro note sits inside the reply box');
+ok(await ui.$eval('#detail details.triage-details',e=>!e.open && e.textContent.includes('Sentiment')),'triage fields are grouped under a closed Triage details');
+ok(await ui.$eval('#detail .issue-side',e=>{const k=[...e.children]; return k.findIndex(x=>x.classList.contains('kb'))<k.findIndex(x=>x.classList.contains('triage-details'));}),'the knowledge base sits above the triage details');
+await ui.click('#band-home'); await wait(ui,200);
+ok((await bandH())>300,'clicking the product name brings the full masthead back');
+
+/* ---- 7. Phone ---- */
+const ph=await ctx.newPage(); ph.on('pageerror',e=>errs.push(String(e))); await ph.setViewportSize({width:390,height:844});
+const shown=s=>ph.$eval(s,e=>!!e.offsetParent);
+const tiny=()=>ph.evaluate(()=>[...document.querySelectorAll('#triage *')].filter(e=>e.offsetParent&&[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())&&parseFloat(getComputedStyle(e).fontSize)<12).map(e=>e.className||e.tagName).slice(0,6));
+await ph.goto(B+'#triage'); await wait(ph,500); await ph.click('#set-seg [data-set="sample"]'); await wait(ph,200);
+ok((await shown('#queue')) && !(await shown('#detail')),'on a phone the queue shows on its own');
+ok(await ph.$eval('#queue',e=>e.scrollHeight<=e.clientHeight+1),'and it is a plain list with no scroll box of its own');
+ok((await ph.$$eval('.qviews button',b=>Math.min(...b.map(x=>x.getBoundingClientRect().height))))>=40,'view filters are at least 40px tall');
+let t=await tiny(); ok(t.length===0,'no text under 12px in the queue '+JSON.stringify(t));
+await ph.click('#queue .qitem'); await wait(ph,250);
+ok(!(await shown('#queue')) && (await shown('#detail')),'tapping a ticket opens it as its own view');
+await ph.$eval('#detail details.triage-details',e=>{e.open=true;});
+t=await tiny(); ok(t.length===0,'no text under 12px in the ticket '+JSON.stringify(t));
+ok(await ph.evaluate(()=>document.documentElement.scrollWidth<=390),'no sideways scroll on the ticket');
+await ph.click('#detail [data-backq]'); await wait(ph,200);
+ok((await shown('#queue')) && !(await shown('#detail')),'Back to the queue returns to the list');
+await ph.goto(B+'#kb'); await wait(ph,400);
+ok(await ph.evaluate(()=>document.documentElement.scrollWidth<=390),'no sideways scroll on the Knowledge base tab');
+await ph.goto(B+'portal/#articles'); await wait(ph,400);
+ok((await ph.evaluate(()=>document.documentElement.scrollWidth<=390)) && (await ph.$$eval('.pnav a',a=>a.length))===4,'the portal nav fits four items on a phone');
+await ph.click('#art-list a.art'); await wait(ph,300);
+ok(await ph.evaluate(()=>document.documentElement.scrollWidth<=390),'no sideways scroll on a portal article');
+
 ok(errs.length===0,'no page errors '+JSON.stringify(errs));
 await b.close();})();
