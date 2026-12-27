@@ -97,6 +97,9 @@ def main() -> None:
             "stopwords": sorted(kbmod.STOPWORDS), "synonyms": kbmod.SYNONYMS, "phrases": kbmod.PHRASES,
             "chunks": [{**c.to_dict(), "url": f"{docs_url}/{c.slug}.md"} for c in kb.chunks],
             "articles": len({c.slug for c in kb.chunks}), "docs_url": docs_url,
+            # One entry per built-in article, for the Knowledge base tab and the portal's Help articles.
+            "list": [{"slug": a["slug"], "title": a["title"], "category": a["category"] or "Other"}
+                     for a in kbmod.load_articles(ROOT / "docs")],
         },
         "macros": macros,
         "taxonomy": {
@@ -125,6 +128,8 @@ def main() -> None:
     template = (ROOT / "demo" / "template.html").read_text(encoding="utf-8")
     desk_store = (ROOT / "shared" / "desk-store.js").read_text(encoding="utf-8")
     template = replace_once(template, "/*__DESK_STORE__*/", desk_store, "demo/template.html")
+    kb_shared = (ROOT / "shared" / "kb.js").read_text(encoding="utf-8")
+    template = replace_once(template, "/*__KB_SHARED__*/", kb_shared, "demo/template.html")
     sea_life = (ROOT / "shared" / "sea-life.js").read_text(encoding="utf-8")
     template = replace_once(template, "/*__SEA_LIFE__*/", sea_life, "demo/template.html")
     template = set_worker_url(template, worker_url, "demo/template.html")
@@ -139,6 +144,7 @@ def main() -> None:
     # Public portal: help-center content only, never tickets or macros.
     portal = (ROOT / "portal" / "template.html").read_text(encoding="utf-8")
     portal = replace_once(portal, "/*__DESK_STORE__*/", desk_store, "portal/template.html")
+    portal = replace_once(portal, "/*__KB_SHARED__*/", kb_shared, "portal/template.html")
     portal = replace_once(portal, "/*__SEA_LIFE__*/", sea_life, "portal/template.html")
     portal = set_worker_url(portal, worker_url, "portal/template.html")
     # The security patterns let the request form skip self-help suggestions for a possible account compromise.

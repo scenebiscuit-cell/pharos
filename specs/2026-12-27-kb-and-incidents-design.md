@@ -68,7 +68,7 @@ incSeq: 0,
 
 A ticket's state gains `incident: "INC-1"` when linked.
 
-Shared helpers that both pages need go in a new `shared/kb.js`, inlined by `build_demo.py` at a `/*__KB_SHARED__*/` marker in both templates: slugify, split a custom article body into chunks (same rule as `support_ops/kb.py`: text before the first `## ` is the intro/Overview, each `## ` heading starts a section), bump a stat, record a gap (normalize: lowercase, trim, collapse spaces; same `norm` increments `count`; cap the list at 50, dropping the oldest dismissed first), and a safe Markdown renderer.
+Shared helpers that both pages need go in a new `shared/kb.js`, inlined by `build_demo.py` at a `/*__KB_SHARED__*/` marker in both templates: slugify, split a custom article body into chunks (same rule as `support_ops/kb.py`: text before the first `## ` is the intro/Overview, each `## ` heading starts a section), bump a stat, record a gap (normalize: lowercase, trim, collapse spaces; same `norm` increments `count`; cap the list at 50, dropping a dismissed gap first, otherwise the least-asked), and a safe Markdown renderer.
 
 **Markdown rendering.** The demo page already has `md()`/`inline()` (paragraphs, lists, tables, bold, code). The portal has only `setRich` (bold and code). Article pages need lists and tables in both, so move one renderer into `shared/kb.js` and use it for articles on both pages. It must escape all text first; article bodies are visitor-written, so nothing in them may become live HTML. Leave the portal chat's `setRich` and the demo's existing `md()` call sites working as they are.
 

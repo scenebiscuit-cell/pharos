@@ -11,7 +11,10 @@ const STATUS = {
 const CSAT = { great: "Great", okay: "Okay", bad: "Not good" };
 const REQUEST_TYPES = ["Billing and refunds", "Technical problem", "Account and login", "Integrations", "Feature request", "Something else"];
 const Desk = (() => {
-  const blank = () => ({ v: 1, seq: 100, requests: [], state: {}, deflected: 0, profile: null });
+  // articles: written in this browser. gaps: questions the articles couldn't answer. kbStats: per-article usage.
+  // incidents: several requests about one problem, linked so they can be updated together.
+  const blank = () => ({ v: 1, seq: 100, requests: [], state: {}, deflected: 0, profile: null,
+    articles: [], kbSeq: 0, gaps: [], kbStats: {}, incidents: [], incSeq: 0 });
   let mem = blank();
   function load() {
     try {
