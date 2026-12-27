@@ -30,7 +30,7 @@ K.kbBump("a", "solved"); K.kbBump("a", "solved"); K.kbBump("a", "bogus");
 ok(K.kbStat("a").solved === 2 && K.kbStat("a").views === 0 && K.kbStat("none").shared === 0, "usage counts add up and default to zero");
 K.Desk.update(m => { m.articles.push({ id: "KB-1", slug: "kb-1-gift", title: "Gift cards", body: "## Answer\nNo gift cards.", status: "draft", updated_at: "t1" }); });
 ok(K.kbPublished().length === 0 && K.kbStamp() === "", "a draft is not published");
-K.Desk.update(m => { m.articles[0].status = "published"; m.gaps.find(g => g.norm === "do you sell gift cards?").article = "KB-1"; });
+K.Desk.update(m => { m.articles[0].status = "published"; m.gaps.find(g => g.norm === "do you sell gift cards").article = "KB-1"; });
 ok(K.kbPublished().length === 1 && K.kbArticle("kb-1-gift").id === "KB-1" && K.kbArticle("KB-1").slug === "kb-1-gift", "published article is found by slug or id");
 ok(!K.kbOpenGaps().some(g => g.article === "KB-1") && K.kbOpenGaps()[0].count >= 1, "a gap with a published article is closed");
 const tok = t => t.toLowerCase().match(/[a-z0-9]+/g) || [];

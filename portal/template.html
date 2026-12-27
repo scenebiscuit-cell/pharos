@@ -171,7 +171,7 @@ FORM: One single-column help conversation in the same visual system as the agent
     .sugbox .passage { white-space: pre-wrap; margin-top: 8px; font-size: 14px; }
     .art-group { margin: 16px 0 4px; font: 600 11.5px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
     .art-group:first-child { margin-top: 0; }
-    .art { display: block; padding: 11px 4px; border-bottom: 1px solid var(--rule); text-decoration: none; color: var(--ink); font-weight: 600; }
+    .art { display: block; padding: 11px 4px; border-bottom: 1px solid var(--rule); text-decoration: none; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
     .art:hover { color: var(--accent); }
     .art-body { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--rule); max-width: 70ch; overflow-wrap: anywhere; }
     .art-body h4 { margin: 1.1em 0 .35em; font: 700 19px/1.25 var(--display); }
@@ -828,7 +828,7 @@ FORM: One single-column help conversation in the same visual system as the agent
       $("#art-list").hidden = !!openSlug;
       $("#art-detail").hidden = !openSlug;
       if (!openSlug) {
-        const cats = [...new Set(D.kb.list.map(a => a.category)), "Other"], list = allArticles();
+        const cats = [...new Set([...D.kb.list.map(a => a.category), "Other"])], list = allArticles();
         $("#art-list").innerHTML = cats.map(c => { const rows = list.filter(a => (cats.includes(a.category) ? a.category : "Other") === c);
           return rows.length ? `<h3 class="art-group">${escH(c)}</h3>` + rows.map(a => `<a class="art" href="#article/${escH(a.slug)}">${escH(a.title)}</a>`).join("") : ""; }).join("");
         return;
@@ -843,10 +843,10 @@ FORM: One single-column help conversation in the same visual system as the agent
       const sections = a.body === undefined ? CH.filter(c => c.slug === a.slug) : kbChunks(a);
       $("#art-detail").innerHTML = `<div class="card">
         <a href="#articles" class="dark-note">← All articles</a>
-        <h3 style="margin:8px 0 0;font:700 clamp(22px, 3vw, 28px)/1.15 var(--display)">${escH(a.title)}</h3>
+        <h3 style="margin:8px 0 0;font:700 clamp(22px, 3vw, 28px)/1.15 var(--display);overflow-wrap:anywhere">${escH(a.title)}</h3>
         ${(a.category || "Other") === a.title ? "" : `<p class="dark-note" style="margin:4px 0 0">${escH(a.category || "Other")}</p>`}
         <div class="art-body">${sections.map(c => `${c.heading === "Overview" ? "" : `<h4>${escH(c.heading)}</h4>`}${kbMd(c.text)}`).join("")}</div>
-        <div class="helpful" role="group" aria-labelledby="helpful-q">${voted.has(a.slug) ? `<span role="status">Thanks for telling us.</span>`
+        <div class="helpful" role="group" aria-label="Was this helpful?" tabindex="-1">${voted.has(a.slug) ? `<span role="status">Thanks for telling us.</span>`
           : `<b id="helpful-q">Was this helpful?</b><button type="button" data-helpful="yes">Yes</button><button type="button" data-helpful="no">No</button>`}</div>
       </div>`;
       $("#art-detail").querySelectorAll("[data-helpful]").forEach(b => b.addEventListener("click", () => {
@@ -855,6 +855,7 @@ FORM: One single-column help conversation in the same visual system as the agent
         const box = $("#art-detail .helpful");
         box.innerHTML = yes ? `<span role="status">Glad it helped. Thanks for telling us.</span>`
           : `<span role="status">Thanks for telling us. A person can help: <a href="#new">contact support</a>.</span>`;
+        box.focus({preventScroll:true});
       }));
     }
 

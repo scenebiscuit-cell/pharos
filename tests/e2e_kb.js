@@ -184,5 +184,43 @@ ok((await ph.evaluate(()=>document.documentElement.scrollWidth<=390)) && (await 
 await ph.click('#art-list a.art'); await wait(ph,300);
 ok(await ph.evaluate(()=>document.documentElement.scrollWidth<=390),'no sideways scroll on a portal article');
 
+/* ---- 8. Fixes from the review pass (a clean browser) ---- */
+const ctx2=await b.newContext({viewport:{width:1024,height:800},reducedMotion:'reduce'}); await ctx2.route('**/*workers.dev/**', r=>r.abort());
+const d2=await ctx2.newPage(); d2.on('pageerror',e=>errs.push(String(e)));
+await d2.goto(B+'#triage'); await wait(d2,500);
+ok(await d2.$eval('.tabs',e=>e.scrollWidth<=e.clientWidth+1),'all six tabs fit at 1024px wide');
+await d2.click('#set-seg [data-set="live"]'); await wait(d2,200);
+for (let i=0;i<2;i++){ await d2.click('#sim-email'); await wait(d2,200); }
+await d2.click('#queue .qitem[data-id="PH-101"]'); await wait(d2,200);
+await d2.click('#detail [data-inc-new]'); await d2.press('#inc-title','Escape'); await wait(d2,150);
+ok(!(await d2.$('#inc-title')) && await d2.evaluate(()=>document.activeElement?.hasAttribute('data-inc-new')),'Escape cancels a new incident and puts focus back on its button');
+await d2.click('#detail [data-inc-new]'); await d2.click('#detail [data-inc-create]'); await wait(d2,200);
+await d2.click('#queue .qitem[data-id="PH-102"]'); await wait(d2,200); await d2.selectOption('#inc-link','INC-1'); await wait(d2,200);
+ok(await d2.$eval('#queue .inc-chip',e=>e.title.length>3),'the incident chip in the queue carries the incident title');
+const thread=id=>d2.evaluate(i=>Desk.data.state[i].thread.filter(e=>e.who==='agent').length,id);
+await d2.click('#detail .ctabs [data-mode="all"]'); await wait(d2,150);
+await d2.click('#detail [data-send-all]:not([data-resolve])'); await wait(d2,250);
+ok((await thread('PH-101'))===0 && (await thread('PH-102'))===0,'the untouched template is not sent to everyone');
+await d2.evaluate(()=>Desk.update(m=>{ m.state['PH-101'].status='resolved'; m.requests.find(r=>r.id==='PH-102').customer.name='$& Smith'; }));
+await d2.click('#queue .qitem[data-id="PH-102"]'); await wait(d2,200); await d2.click('#detail .ctabs [data-mode="all"]'); await wait(d2,150);
+await d2.fill('#cmp','Hi {first name},\n\nThank you for contacting Pharos. The fix is on its way.\n\nBest,\nAlex\nPharos Support');
+await d2.click('#detail [data-send-all]:not([data-resolve])'); await wait(d2,300);
+const st2=await d2.evaluate(()=>({a:Desk.data.state['PH-101'].status,b:Desk.data.state['PH-102'].status,t:Desk.data.state['PH-102'].thread.filter(e=>e.who==='agent').at(-1).text}));
+ok(st2.a==='resolved' && st2.b==='progress','an update to all leaves an already resolved request resolved');
+ok(st2.t.startsWith('Hi $&,'),'a first name with $ in it is used as written');
+await d2.click('#tab-kb'); await d2.click('#kb-new'); await d2.fill('#kbe-title','Gift cards'); await d2.fill('#kbe-body','We do not sell gift cards.');
+await d2.click('[data-kbe="cancel"]'); await wait(d2,100);
+ok((await text(d2,'[data-kbe="cancel"]'))==='Discard changes?','Cancel asks before throwing away what was typed');
+await d2.click('[data-kbe="publish"]'); await wait(d2,250);
+await d2.click('[data-kba="edit"]'); await wait(d2,150);
+ok((await d2.$$('[data-kbe="publish"]')).length===0 && (await text(d2,'[data-kbe="save"]'))==='Save changes','a published article offers Save changes, not Save draft');
+await d2.fill('#kbe-body',''); await d2.click('[data-kbe="save"]'); await wait(d2,150);
+ok(!(await d2.$eval('#kbe-err',e=>e.hidden)) && await d2.evaluate(()=>Desk.data.articles[0].body.includes('gift cards')),'a published article cannot be saved empty');
+await d2.fill('#kbe-body','We do not sell gift cards yet.'); await d2.click('[data-kbe="save"]'); await wait(d2,200);
+ok(await d2.evaluate(()=>Desk.data.articles[0].status==='published' && Desk.data.articles[0].body.endsWith('yet.')),'Save changes keeps it published with the new text');
+await d2.setViewportSize({width:390,height:844}); await d2.click('#tab-chat'); await d2.fill('#q','Can I talk to a person?'); await d2.press('#q','Enter'); await wait(d2,500);
+await d2.click('[data-open-req]'); await wait(d2,300);
+ok(await d2.$eval('#detail',e=>!!e.offsetParent) && !(await d2.$eval('#queue',e=>!!e.offsetParent)),'on a phone, "See the request on the agent desk" opens the ticket itself');
+
 ok(errs.length===0,'no page errors '+JSON.stringify(errs));
 await b.close();})();

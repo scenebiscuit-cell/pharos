@@ -500,8 +500,12 @@ details.data .evalt{padding:0 14px 12px}
 
 /* ---------- phones and touch: responsive best practices ---------- */
 .portal-link{text-decoration:none;padding:6px 12px}
-.portal-link .lbl-s{display:none}
+.kbar-open .lbl-s{display:none}
 @media (max-width:640px){ .portal-link .lbl-s{display:inline} }
+/* six tabs: between phone and wide desktop the nav tools shorten so no tab is cut off */
+@media (min-width:641px) and (max-width:1240px){ .kbar-open .lbl,#themeLbl{display:none} .kbar-open .lbl-s{display:inline} .themebtn{padding:6px 10px} .tabs button{padding:8px 11px} }
+/* tablets: the tab row scrolls sideways, so fade its edge to show there is more */
+@media (min-width:641px) and (max-width:919px){ .tabs{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:22px} }
 .back-q{display:none}
 .view-cust{font-size:13px}
 
@@ -583,7 +587,7 @@ section.view{gap:18px}
 .mac-row[aria-current="true"]{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 .mac-row:focus-visible{outline-offset:-3px}
 .mac-row .mono{color:var(--accent);font-weight:600}
-.mac-row .t{font-weight:600;font-size:14px;line-height:1.3}
+.mac-row .t{font-weight:600;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
 .mac-row .row{grid-column:2;display:flex;gap:6px;flex-wrap:wrap}
 .mac-detail{min-width:0;scroll-margin-top:72px}
 .mac-detail .mac{padding:26px 28px 30px;gap:14px;border-radius:0}
@@ -743,7 +747,7 @@ section.view{gap:18px}
     </div>
     <div class="navtools">
       <a class="kbar-open portal-link" href="../portal/" target="_blank" rel="noopener" aria-label="Open the customer help portal in a new tab"><span class="lbl">Help portal</span><span class="lbl-s">Portal</span> ↗</a>
-      <button type="button" class="kbar-open" id="kbar-open"><span class="lbl">Search or jump to…</span> <kbd id="kbar-key">Ctrl K</kbd></button>
+      <button type="button" class="kbar-open" id="kbar-open"><span class="lbl">Search or jump to…</span><span class="lbl-s">Search</span> <kbd id="kbar-key">Ctrl K</kbd></button>
       <button type="button" class="themebtn" id="themebtn" aria-label="Color theme: system"><span aria-hidden="true">◐</span><span id="themeLbl">System</span></button>
     </div>
   </div>
@@ -1354,6 +1358,8 @@ $("#band-home").addEventListener("click", () => setSlim(false));
 function showTab(id, setHash = true){
   if (setHash) setSlim(true);
   TABS.forEach(t => { $("#"+t).hidden = t!==id; $("#tab-"+t).setAttribute("aria-selected", t===id); });
+  /* keep the chosen tab in sight when the tab row scrolls sideways (phones, tablets) */
+  try { const row = $(".tabs"), tb = $("#tab-"+id); if (row && tb && row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, tb.offsetLeft - row.offsetLeft - (row.clientWidth - tb.offsetWidth) / 2); } catch (e) {}
   if (setHash) try { history.replaceState(null,"","#"+id); } catch {}
   window.onTabShown?.(id);
 }
@@ -1406,7 +1412,7 @@ function handoffMsg(reason, q){
       {who:"customer", name: customer.name, text: q, at: now}]};
   });
   const el = addMsg("bot handoff", `<span class="from">Handed off · ${esc(id)} created</span>${txt} They answer within 1 business day (4 business hours on the Business plan). <button type="button" class="linkbtn" data-open-req>See ${esc(id)} on the agent desk</button>`);
-  el.querySelector("[data-open-req]").addEventListener("click", () => { curSet = "live"; document.querySelectorAll("#set-seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.set === "live")); curId = id; showTab("triage"); renderQueue(); renderDetail(); });
+  el.querySelector("[data-open-req]").addEventListener("click", () => goTicket("live", id));
   if (curSet === "live") renderQueue();
 }
 async function ask(q){
@@ -1665,13 +1671,19 @@ function kbBump(slug, field) {
   Desk.update(m => { const s = (m.kbStats ||= {})[slug] ||= {}; s[field] = (s[field] || 0) + 1; });
 }
 // A content gap: a question the help articles couldn't answer. The same question asked again counts up.
-const kbNorm = q => String(q ?? "").toLowerCase().replace(/\s+/g, " ").trim();
+// Case, spacing and punctuation don't make a different question.
+const kbNorm = q => String(q ?? "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").replace(/\s+/g, " ").trim();
 function kbGap(q, source) {
   const norm = kbNorm(q).slice(0, 200); if (!norm) return;
   const now = new Date().toISOString();
   Desk.update(m => {
     const gaps = (m.gaps ||= []), g = gaps.find(x => x.norm === norm);
-    if (g) { g.count += 1; g.last_at = now; g.dismissed = false; return; }
+    if (g) {
+      g.count += 1; g.last_at = now; g.dismissed = false;
+      // Asked again after its article went live: the article didn't answer it, so the gap opens again.
+      if (g.article && (m.articles || []).some(a => a.id === g.article && a.status === "published")) g.article = null;
+      return;
+    }
     gaps.push({ q: String(q).replace(/\s+/g, " ").trim().slice(0, 200), norm, count: 1, first_at: now, last_at: now, source, dismissed: false, article: null });
     // Keep the list short: drop a dismissed gap first, otherwise the least-asked one that isn't this new one.
     while (gaps.length > 50) {
@@ -1694,7 +1706,7 @@ function kbOpenGaps() {
    Articles written here live in this browser (the desk store); once published, the help chat, the portal's
    Keeper and its request-form suggestions can find them. Triage keeps using the built-in index only, so a
    visitor's article can never change a triage result or the parity test. */
-const KB_CATS = [...new Set(D.kb.list.map(a => a.category)), "Other"];
+const KB_CATS = [...new Set([...D.kb.list.map(a => a.category), "Other"])];
 const ART_CAT = {billing:"Billing", refund:"Billing", seats:"Billing", cancellation:"Billing", account_access:"Account", security:"Account", data_privacy:"Account",
   integrations:"Integrations", notifications:"Notifications", workspace_setup:"Projects", bug:"Troubleshooting", outage:"Troubleshooting"};
 let kbCur = null, kbEdit = null, allIdx = null, allStamp = "";
@@ -1713,6 +1725,9 @@ function portalArticleUrl(slug){
   try { return new URL(rel, String(location.href).split("#")[0]).href; } catch { return rel; }
 }
 const findTicket = id => [...Desk.data.requests, ...D.sets.sample.tickets, ...D.sets.unseen.tickets].find(t => t.id === id);
+const kbIsLive = id => !!id && Desk.data.articles.some(x => x.id === id && x.status === "published");
+const kbFocusRow = () => $(`#kb-list [data-kb="${CSS.escape(kbCur || "")}"]`)?.focus({preventScroll:true});
+let kbGapsAll = false;
 const kbDirty = () => !!kbEdit && JSON.stringify([kbEdit.title, kbEdit.category, kbEdit.body]) !== kbEdit.orig;
 $("#kb-cat").innerHTML += KB_CATS.map(c => `<option>${esc(c)}</option>`).join("");
 
@@ -1728,17 +1743,17 @@ function kbListHTML(){
   if (!kbEdit && !arts.some(a => a.slug === kbCur)) kbCur = (pub[0] || unpub[0])?.slug || null;
   const row = a => `<button type="button" class="mac-row kbt-row" data-kb="${esc(a.slug)}" ${!kbEdit && a.slug === kbCur ? 'aria-current="true"' : ""}><span class="t">${esc(a.title)}</span><span class="row">${a.builtin ? "" : '<span class="chip">Written here</span>'}${a.status !== "published" ? '<span class="lozenge" data-s="customer">Draft</span>' : ""}</span></button>`;
   const gaps = q || cat ? [] : kbOpenGaps();
-  let html = gaps.length ? `<div class="kbt-group">Content gaps <span class="count">${gaps.length}</span></div><p class="kbt-hint note">Questions the Keeper couldn't answer from the articles.</p>` + gaps.slice(0, 8).map(g =>
+  let html = gaps.length ? `<div class="kbt-group">Content gaps <span class="count">${gaps.length}</span></div><p class="kbt-hint note">Questions the Keeper couldn't answer from the articles.</p>` + gaps.slice(0, kbGapsAll ? gaps.length : 8).map(g =>
     `<div class="kbt-gap" data-gap="${esc(g.norm)}"><span class="t">“${esc(g.q)}”</span><span class="note">Asked ${g.count === 1 ? "once" : g.count + " times"} · ${g.source === "portal" ? "help portal" : "help chat"}</span>
       <span class="acts"><button type="button" class="linkbtn" data-gap-write>Write article</button><button type="button" class="linkbtn" data-gap-dismiss>Dismiss</button></span></div>`).join("")
-    + (gaps.length > 8 ? `<p class="kbt-hint note">and ${gaps.length - 8} more</p>` : "") : "";
+    + (gaps.length > 8 ? `<p class="kbt-hint"><button type="button" class="linkbtn" data-gaps-all aria-expanded="${kbGapsAll}">${kbGapsAll ? "Show fewer" : `Show all ${gaps.length}`}</button></p>` : "") : "";
   if (q) html += pub.map(row).join("");
   else for (const c of KB_CATS){ const list = pub.filter(a => (KB_CATS.includes(a.category) ? a.category : "Other") === c); if (list.length) html += `<div class="kbt-group">${esc(c)}</div>` + list.map(row).join(""); }
   if (unpub.length) html += `<div class="kbt-group">Drafts <span class="count">${unpub.length}</span></div>` + unpub.map(row).join("");
   return html || `<p class="qnone">No articles match${q ? ` “${esc(q)}”` : ""}.</p>`;
 }
 function kbEditorHTML(){
-  const e = kbEdit;
+  const e = kbEdit, live = kbIsLive(e.id);
   return `<form class="kbt-edit" id="kbe" novalidate>
     <h3>${e.id ? "Edit article" : "New article"}</h3>
     ${e.from?.ticket ? `<p class="internal">Started from request ${esc(e.from.ticket)}. Check for customer details before you publish. Articles are public.</p>` : ""}
@@ -1747,7 +1762,8 @@ function kbEditorHTML(){
     <label>Article<textarea id="kbe-body" rows="16" maxlength="8000">${esc(e.body)}</textarea></label>
     <p class="note">Start a line with <code>## </code> to begin a section. **Bold**, lists and tables work too.</p>
     <p class="kbt-err" id="kbe-err" role="alert" hidden></p>
-    <div class="kbt-acts"><button class="btn primary" type="button" data-kbe="publish">Publish</button><button class="btn" type="button" data-kbe="save">Save draft</button><button class="linkbtn" type="button" data-kbe="cancel">Cancel</button></div>
+    <div class="kbt-acts">${live ? '<button class="btn primary" type="button" data-kbe="save">Save changes</button>' : '<button class="btn primary" type="button" data-kbe="publish">Publish</button><button class="btn" type="button" data-kbe="save">Save draft</button>'}<button class="linkbtn" type="button" data-kbe="cancel">Cancel</button></div>
+    ${live ? '<p class="note">This article is published, so saving changes what customers see.</p>' : ""}
   </form>`;
 }
 function kbViewHTML(){
@@ -1800,10 +1816,10 @@ function draftFromTicket(t, r){
     body: `## Problem\n${t.subject}\n\n## Solution\n${solution || "Write the steps that solved it."}`};
 }
 function saveArticle(publish){
-  const e = kbEdit, title = e.title.trim(), body = e.body.trim(), err = $("#kbe-err");
+  const e = kbEdit, title = e.title.trim(), body = e.body.trim(), err = $("#kbe-err"), wasLive = kbIsLive(e.id);
   const fail = (msg, sel) => { err.textContent = msg; err.hidden = false; $(sel)?.focus(); };
   if (!title) return fail("Give the article a title.", "#kbe-title");
-  if (publish && !kbChunks({slug:"x", title, body}).length) return fail("Write the article before you publish it.", "#kbe-body");
+  if ((publish || wasLive) && !kbChunks({slug:"x", title, body}).length) return fail(wasLive ? "A published article can't be empty. Unpublish it first if you want to clear it." : "Write the article before you publish it.", "#kbe-body");
   let slug, id = e.id;
   Desk.update(m => {
     const now = new Date().toISOString();
@@ -1822,8 +1838,8 @@ function saveArticle(publish){
     slug = a.slug;
   });
   kbEdit = null; kbCur = slug; $("#kb-q").value = ""; $("#kb-cat").value = "";
-  renderKB(); renderDetail();
-  toast(publish ? `${id} published. The Keeper and the help portal can use it now.` : `${id} saved as a draft.`);
+  renderKB(); renderDetail(); kbFocusRow();
+  toast(publish ? `${id} published. The Keeper and the help portal can use it now.` : wasLive ? `${id} updated. Customers see the new version now.` : `${id} saved as a draft.`);
 }
 $("#kb-q").addEventListener("input", renderKB); $("#kb-cat").addEventListener("change", renderKB);
 $("#kb-new").addEventListener("click", () => editArticle(null));
@@ -1833,6 +1849,7 @@ $("#kb").addEventListener("input", e => {
   if (k){ kbEdit[k] = e.target.value; $("#kbe-err").hidden = true; }
 });
 $("#kb").addEventListener("submit", e => e.preventDefault());
+$("#kb").addEventListener("keydown", e => { if (e.key === "Escape" && kbEdit && !kbDirty() && e.target.closest("#kbe")){ kbEdit = null; renderKB(); kbFocusRow(); } });
 $("#kb").addEventListener("click", e => {
   const row = e.target.closest("[data-kb]");
   if (row){
@@ -1845,10 +1862,15 @@ $("#kb").addEventListener("click", e => {
   if (g && e.target.closest("[data-gap-write]")) return editArticle(null, {title: g.q.slice(0, 120), from: {gap: g.q}});
   if (g && e.target.closest("[data-gap-dismiss]")){
     const set = v => { Desk.update(m => { const x = m.gaps.find(y => y.norm === g.norm); if (x) x.dismissed = v; }); renderKB(); };
-    set(true); return toast("Gap dismissed.", {label:"Undo", run: () => set(false)});
+    set(true); ($("#kb-list [data-gap] button") || $("#kb-list [data-kb]"))?.focus({preventScroll:true}); return toast("Gap dismissed.", {label:"Undo", run: () => set(false)});
   }
   const act = e.target.closest("[data-kbe]")?.dataset.kbe;
-  if (act === "cancel"){ kbEdit = null; return renderKB(); }
+  if (act === "cancel"){
+    const b = e.target.closest("[data-kbe]");
+    if (kbDirty() && b.dataset.sure !== "1"){ b.dataset.sure = "1"; b.textContent = "Discard changes?"; return; }
+    kbEdit = null; renderKB(); return kbFocusRow();
+  }
+  if (e.target.closest("[data-gaps-all]")){ kbGapsAll = !kbGapsAll; renderKB(); return $("[data-gaps-all]")?.focus({preventScroll:true}); }
   if (act) return saveArticle(act === "publish");
   const btn = e.target.closest("[data-kba]"), a = btn && kbArticle(kbCur);
   if (!a) return;
@@ -1857,11 +1879,11 @@ $("#kb").addEventListener("click", e => {
   if (what === "delete"){
     if (btn.dataset.sure !== "1"){ btn.dataset.sure = "1"; btn.textContent = "Delete this article?"; return; }
     Desk.update(m => { m.articles = m.articles.filter(x => x.id !== a.id); for (const g2 of m.gaps) if (g2.article === a.id) g2.article = null; });
-    kbCur = null; renderKB(); return toast(`${a.id} deleted.`);
+    kbCur = null; renderKB(); kbFocusRow(); return toast(`${a.id} deleted.`);
   }
   if (what === "publish" && !kbChunks(a).length) return toast("Write the article before you publish it.");
   Desk.update(m => { const x = m.articles.find(y => y.id === a.id); x.status = what === "publish" ? "published" : "draft"; x.updated_at = new Date().toISOString(); });
-  renderKB(); toast(what === "publish" ? `${a.id} published.` : `${a.id} unpublished. Customers can't see it now.`);
+  renderKB(); $(`#kb-view [data-kba="${what === "publish" ? "unpublish" : "publish"}"]`)?.focus({preventScroll:true}); toast(what === "publish" ? `${a.id} published.` : `${a.id} unpublished. Customers can't see it now.`);
 });
 // Any "open this article" link on the page (chat sources, ticket sidebar, Grounded in) lands in the Knowledge base tab.
 document.addEventListener("click", e => { const a = e.target.closest("[data-kb-open]"); if (!a) return; e.preventDefault(); openArticle(a.dataset.kbOpen); });
@@ -2096,7 +2118,7 @@ function renderQueue(){
   $("#queue").innerHTML = tools + `<div class="qprog"><span><b>${k} of ${n}</b> handled${k && k<n ? " · next up is at the top" : ""}</span><div class="bar"><i style="width:${n?Math.round(k/n*100):0}%"></i></div>${viewsHTML(rows)}</div>` +
     (shown.length ? "" : `<p class="qnone">Nothing in this view.</p>`) + shown.map(({t,r})=>{ const st = Desk.stateOf(t), done = isHandled(t), sla = live ? slaState(t, r) : null;
       return `<button class="qitem${done?" done":""}" data-id="${t.id}" data-p="${r.priority}" aria-current="${t.id===curId}">
-      <span class="row"><span class="pill p-${r.priority}">${r.priority}</span>${catChip(r.category)}${r.churn_risk?'<span class="flag">churn risk</span>':""}${live || st.status!=="open" ? `<span class="lozenge" data-s="${st.status}">${STATUS[st.status]}</span>` : ""}${st.incident ? `<span class="inc-chip">${esc(st.incident)}</span>` : ""}<span class="watch" hidden></span></span>
+      <span class="row"><span class="pill p-${r.priority}">${r.priority}</span>${catChip(r.category)}${r.churn_risk?'<span class="flag">churn risk</span>':""}${live || st.status!=="open" ? `<span class="lozenge" data-s="${st.status}">${STATUS[st.status]}</span>` : ""}${incidentOf(t) ? `<span class="inc-chip" title="${esc(incidentOf(t).title)}">${esc(st.incident)}</span>` : ""}<span class="watch" hidden></span></span>
       <span class="subj">${esc(t.subject)}</span><span class="who"><span class="mono">${t.id}</span> · ${esc(t.customer.business || t.customer.name)}${live ? ` · via ${esc(t.channel)} · ${ago(t.created_at)}` : ""}${sla && !done ? ` · <span class="sla ${sla.cls}">${sla.text}</span>` : ""}</span></button>`; }).join("");
   bindQueueTools(); paintPresence();
 }
@@ -2268,36 +2290,40 @@ function bindDetail(t, r){
     Desk.update(m => { const s = Desk.ensure(m, t); s.thread.push({who:"agent", name:"Alex", text, at:now}); s.first_response_at ||= now; s.status = to; s.assignee = "Alex";
       if (resolve) s.thread.push({who:"system", text:"Resolved by Alex", at:now}); });
     drafts[t.id] = {reply:"", note:"", mode:"reply"}; setTyping(false);
-    finish(`Reply sent to ${t.customer.name.split(" ")[0]}. Status: ${STATUS[to]}.`, snap, prev);
+    finish(`Reply sent to ${esc(t.customer.name.split(" ")[0])}. Status: ${STATUS[to]}.`, snap, prev);
   }));
   // Incidents: create, link, unlink, and one update for every linked request.
   const sys = (st2, text) => st2.thread.push({who:"system", text, at:new Date().toISOString()});
   const redraw = () => { renderQueue(); renderDetail(); };
+  const incFocus = sel => ($(`#detail ${sel}`) || $("#detail .incident button"))?.focus({preventScroll:true});
   const linkTo = (x, id) => Desk.update(m => { const s2 = Desk.ensure(m, x); s2.incident = id; sys(s2, `Linked to incident ${id}`); });
   q("[data-inc-new]")?.addEventListener("click", () => { incDraft = t.id; renderDetail(); const i = $("#inc-title"); i?.focus(); i?.select(); });
-  q("[data-inc-cancel]")?.addEventListener("click", () => { incDraft = null; renderDetail(); });
+  const incCancel = () => { incDraft = null; renderDetail(); incFocus("[data-inc-new]"); };
+  q("[data-inc-cancel]")?.addEventListener("click", incCancel);
   const createInc = () => {
     const title = ($("#inc-title")?.value || "").trim().slice(0, 120) || t.subject; let id;
     Desk.update(m => { m.incSeq = (m.incSeq || 0) + 1; id = `INC-${m.incSeq}`; m.incidents.push({id, set: curSet, title, status: "open", created_at: new Date().toISOString()}); });
-    linkTo(t, id); incDraft = null; redraw(); toast(`${id} created. Link the other requests about it, then update them together.`);
+    linkTo(t, id); incDraft = null; redraw(); incFocus("[data-inc-unlink]"); toast(`${id} created. Link the other requests about it, then update them together.`);
   };
   q("[data-inc-create]")?.addEventListener("click", createInc);
-  q("#inc-title")?.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); createInc(); } });
-  q("#inc-link")?.addEventListener("change", e => { if (!e.target.value) return; linkTo(t, e.target.value); incDraft = null; redraw(); });
+  q("#inc-title")?.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); createInc(); } else if (e.key === "Escape"){ e.stopPropagation(); incCancel(); } });
+  q("#inc-link")?.addEventListener("change", e => { if (!e.target.value) return; linkTo(t, e.target.value); incDraft = null; redraw(); incFocus("[data-inc-unlink]"); });
   document.querySelectorAll("#detail [data-inc-add]").forEach(b => b.addEventListener("click", () => {
     const x = queueOf(curSet).find(y => y.id === b.dataset.incAdd), inc = incidentOf(t); if (!x || !inc) return;
-    linkTo(x, inc.id); redraw(); toast(`${x.id} linked to ${inc.id}.`);
+    linkTo(x, inc.id); redraw(); incFocus("[data-inc-add], [data-inc-unlink]"); toast(`${x.id} linked to ${inc.id}.`);
   }));
   q("[data-inc-unlink]")?.addEventListener("click", () => {
     const inc = incidentOf(t); if (!inc) return;
     Desk.update(m => { const s2 = Desk.ensure(m, t); delete s2.incident; sys(s2, `Unlinked from incident ${inc.id}`);
       if (!queueOf(inc.set).some(y => m.state[y.id]?.incident === inc.id)) m.incidents = m.incidents.filter(i => i.id !== inc.id); });
-    if (d) d.mode = "reply"; redraw();
+    if (d) d.mode = "reply"; redraw(); incFocus("[data-inc-new]");
   });
-  q("[data-inc-reopen]")?.addEventListener("click", () => { const inc = incidentOf(t); Desk.update(m => { const i = m.incidents.find(y => y.id === inc.id); i.status = "open"; delete i.resolved_at; }); redraw(); });
+  q("[data-inc-reopen]")?.addEventListener("click", () => { const inc = incidentOf(t); Desk.update(m => { const i = m.incidents.find(y => y.id === inc.id); i.status = "open"; delete i.resolved_at; }); redraw(); incFocus("[data-inc-unlink]"); });
   document.querySelectorAll("#detail [data-send-all]").forEach(send => send.addEventListener("click", () => {
     const text = (ta?.value || "").trim(), resolve = send.hasAttribute("data-resolve"), inc = incidentOf(t);
     if (!text || !inc){ ta?.focus(); return; }
+    const flat = v => v.replace(/\s+/g, " ").trim();
+    if (flat(text) === flat(ALL_TEMPLATE)){ ta?.focus(); return toast("Write the update before you send it to everyone."); }
     const rival = watchers(t.id).find(w => w.typing);
     if (rival && send.dataset.clash !== "1"){ send.dataset.clash = "1"; send.textContent = `${rival.short} is replying. Send anyway?`; return; }
     if (/\[[^\]]+\]/.test(text) && send.dataset.sure !== "1"){ send.dataset.sure = "1"; send.textContent = "Send with [brackets]?"; return; }
@@ -2306,8 +2332,8 @@ function bindDetail(t, r){
     Desk.update(m => {
       for (const x of list){
         const s2 = Desk.ensure(m, x), first = x.customer?.anonymous ? "there" : (x.customer?.name || "").trim().split(" ")[0] || "there";
-        s2.thread.push({who:"agent", name:"Alex", text: text.replace(/\{first name\}/gi, first), at: now});
-        s2.first_response_at ||= now; s2.assignee = "Alex"; s2.status = resolve ? "resolved" : "progress";
+        s2.thread.push({who:"agent", name:"Alex", text: text.replace(/\{first name\}/gi, () => first), at: now});
+        s2.first_response_at ||= now; s2.assignee = "Alex"; if (resolve) s2.status = "resolved"; else if (!HANDLED.has(s2.status)) s2.status = "progress";   // an update never reopens a handled request
         if (resolve) s2.thread.push({who:"system", text:"Resolved by Alex", at: now});
       }
       if (resolve){ const i = m.incidents.find(y => y.id === inc.id); i.status = "resolved"; i.resolved_at = now; }
@@ -2399,8 +2425,8 @@ addEventListener("storage", e => {
   const before = Desk.data.requests.length; Desk.reload();
   const fresh = Desk.data.requests.length > before;
   if (curSet === "live" || fresh){
-    if (curSet !== "live" && fresh) toast(`New request ${Desk.data.requests.at(-1).id} from the help portal.`, {label:"Open", run: () => { pickSet("live"); curId = Desk.data.requests.at(-1).id; renderQueue(); renderDetail(); }});
-    if (curSet === "live"){ if (!curId) curId = nextOpen(null); if (document.activeElement?.id !== "cmp") renderDetail(); }
+    if (curSet !== "live" && fresh) toast(`New request ${Desk.data.requests.at(-1).id} from the help portal.`, {label:"Open", run: () => goTicket("live", Desk.data.requests.at(-1).id)});
+    if (curSet === "live"){ if (!curId) curId = nextOpen(null); if (!document.activeElement?.closest?.("#detail textarea, #detail input, #detail select")) renderDetail(); }
   }
   renderQueue();
   if (!$("#reports").hidden) renderReports();
@@ -2440,7 +2466,7 @@ async function pollInbox(){
     });
     if (emails.length || had !== inbox.address) saveInbox();
     if (fresh.length){
-      const t = fresh.at(-1), open = () => { pickSet("live"); curId = t.id; renderQueue(); renderDetail(); };
+      const t = fresh.at(-1), open = () => goTicket("live", t.id);
       if (curSet === "live" && document.activeElement?.id !== "cmp"){ curId = t.id; renderQueue(); renderDetail(); toast(`New email from ${esc(t.customer.name)}: ${t.id}`); }
       else { renderQueue(); toast(`New email from ${esc(t.customer.name)}: ${t.id}`, {label:"Open", run:open}); }
     } else if (had !== inbox.address && curSet === "live") renderQueue();
@@ -2641,8 +2667,7 @@ if (!$("#reports").hidden) renderReports();
   const recent = [];
   const tabNames = {chat:"Help chat", triage:"Agent desk", reports:"Reports", macros:"Macro library", kb:"Knowledge base", how:"How it works"};
   function openTicket(set, id){
-    curSet = set; document.querySelectorAll("#set-seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.set === set));
-    curId = id; showTab("triage"); renderQueue(); renderDetail();
+    goTicket(set, id);
   }
   function allItems(){
     const out = [];

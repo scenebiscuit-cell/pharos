@@ -171,7 +171,7 @@ FORM: One single-column help conversation in the same visual system as the agent
     .sugbox .passage { white-space: pre-wrap; margin-top: 8px; font-size: 14px; }
     .art-group { margin: 16px 0 4px; font: 600 11.5px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
     .art-group:first-child { margin-top: 0; }
-    .art { display: block; padding: 11px 4px; border-bottom: 1px solid var(--rule); text-decoration: none; color: var(--ink); font-weight: 600; }
+    .art { display: block; padding: 11px 4px; border-bottom: 1px solid var(--rule); text-decoration: none; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
     .art:hover { color: var(--accent); }
     .art-body { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--rule); max-width: 70ch; overflow-wrap: anywhere; }
     .art-body h4 { margin: 1.1em 0 .35em; font: 700 19px/1.25 var(--display); }
@@ -805,13 +805,19 @@ function kbBump(slug, field) {
   Desk.update(m => { const s = (m.kbStats ||= {})[slug] ||= {}; s[field] = (s[field] || 0) + 1; });
 }
 // A content gap: a question the help articles couldn't answer. The same question asked again counts up.
-const kbNorm = q => String(q ?? "").toLowerCase().replace(/\s+/g, " ").trim();
+// Case, spacing and punctuation don't make a different question.
+const kbNorm = q => String(q ?? "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").replace(/\s+/g, " ").trim();
 function kbGap(q, source) {
   const norm = kbNorm(q).slice(0, 200); if (!norm) return;
   const now = new Date().toISOString();
   Desk.update(m => {
     const gaps = (m.gaps ||= []), g = gaps.find(x => x.norm === norm);
-    if (g) { g.count += 1; g.last_at = now; g.dismissed = false; return; }
+    if (g) {
+      g.count += 1; g.last_at = now; g.dismissed = false;
+      // Asked again after its article went live: the article didn't answer it, so the gap opens again.
+      if (g.article && (m.articles || []).some(a => a.id === g.article && a.status === "published")) g.article = null;
+      return;
+    }
     gaps.push({ q: String(q).replace(/\s+/g, " ").trim().slice(0, 200), norm, count: 1, first_at: now, last_at: now, source, dismissed: false, article: null });
     // Keep the list short: drop a dismissed gap first, otherwise the least-asked one that isn't this new one.
     while (gaps.length > 50) {
@@ -982,7 +988,7 @@ function kbOpenGaps() {
       $("#art-list").hidden = !!openSlug;
       $("#art-detail").hidden = !openSlug;
       if (!openSlug) {
-        const cats = [...new Set(D.kb.list.map(a => a.category)), "Other"], list = allArticles();
+        const cats = [...new Set([...D.kb.list.map(a => a.category), "Other"])], list = allArticles();
         $("#art-list").innerHTML = cats.map(c => { const rows = list.filter(a => (cats.includes(a.category) ? a.category : "Other") === c);
           return rows.length ? `<h3 class="art-group">${escH(c)}</h3>` + rows.map(a => `<a class="art" href="#article/${escH(a.slug)}">${escH(a.title)}</a>`).join("") : ""; }).join("");
         return;
@@ -997,10 +1003,10 @@ function kbOpenGaps() {
       const sections = a.body === undefined ? CH.filter(c => c.slug === a.slug) : kbChunks(a);
       $("#art-detail").innerHTML = `<div class="card">
         <a href="#articles" class="dark-note">← All articles</a>
-        <h3 style="margin:8px 0 0;font:700 clamp(22px, 3vw, 28px)/1.15 var(--display)">${escH(a.title)}</h3>
+        <h3 style="margin:8px 0 0;font:700 clamp(22px, 3vw, 28px)/1.15 var(--display);overflow-wrap:anywhere">${escH(a.title)}</h3>
         ${(a.category || "Other") === a.title ? "" : `<p class="dark-note" style="margin:4px 0 0">${escH(a.category || "Other")}</p>`}
         <div class="art-body">${sections.map(c => `${c.heading === "Overview" ? "" : `<h4>${escH(c.heading)}</h4>`}${kbMd(c.text)}`).join("")}</div>
-        <div class="helpful" role="group" aria-labelledby="helpful-q">${voted.has(a.slug) ? `<span role="status">Thanks for telling us.</span>`
+        <div class="helpful" role="group" aria-label="Was this helpful?" tabindex="-1">${voted.has(a.slug) ? `<span role="status">Thanks for telling us.</span>`
           : `<b id="helpful-q">Was this helpful?</b><button type="button" data-helpful="yes">Yes</button><button type="button" data-helpful="no">No</button>`}</div>
       </div>`;
       $("#art-detail").querySelectorAll("[data-helpful]").forEach(b => b.addEventListener("click", () => {
@@ -1009,6 +1015,7 @@ function kbOpenGaps() {
         const box = $("#art-detail .helpful");
         box.innerHTML = yes ? `<span role="status">Glad it helped. Thanks for telling us.</span>`
           : `<span role="status">Thanks for telling us. A person can help: <a href="#new">contact support</a>.</span>`;
+        box.focus({preventScroll:true});
       }));
     }
 

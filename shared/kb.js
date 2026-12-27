@@ -77,13 +77,19 @@ function kbBump(slug, field) {
   Desk.update(m => { const s = (m.kbStats ||= {})[slug] ||= {}; s[field] = (s[field] || 0) + 1; });
 }
 // A content gap: a question the help articles couldn't answer. The same question asked again counts up.
-const kbNorm = q => String(q ?? "").toLowerCase().replace(/\s+/g, " ").trim();
+// Case, spacing and punctuation don't make a different question.
+const kbNorm = q => String(q ?? "").toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").replace(/\s+/g, " ").trim();
 function kbGap(q, source) {
   const norm = kbNorm(q).slice(0, 200); if (!norm) return;
   const now = new Date().toISOString();
   Desk.update(m => {
     const gaps = (m.gaps ||= []), g = gaps.find(x => x.norm === norm);
-    if (g) { g.count += 1; g.last_at = now; g.dismissed = false; return; }
+    if (g) {
+      g.count += 1; g.last_at = now; g.dismissed = false;
+      // Asked again after its article went live: the article didn't answer it, so the gap opens again.
+      if (g.article && (m.articles || []).some(a => a.id === g.article && a.status === "published")) g.article = null;
+      return;
+    }
     gaps.push({ q: String(q).replace(/\s+/g, " ").trim().slice(0, 200), norm, count: 1, first_at: now, last_at: now, source, dismissed: false, article: null });
     // Keep the list short: drop a dismissed gap first, otherwise the least-asked one that isn't this new one.
     while (gaps.length > 50) {
