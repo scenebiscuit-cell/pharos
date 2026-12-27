@@ -578,6 +578,34 @@ section.view{gap:18px}
 .mac-detail .mac-h .mono{font-size:13px}
 .mac-detail pre{font-size:14.5px;padding:16px 18px;max-width:76ch}
 .mac-detail .internal{max-width:76ch}
+/* knowledge base: gaps and articles | the chosen article, or the editor */
+.kbt .mac-top .btn{flex:none;min-height:42px}
+.kbt-row{grid-template-columns:minmax(0,1fr)}
+.kbt-row .row{grid-column:1}
+.kbt-row .row:empty{display:none}
+.kbt-group{display:flex;align-items:center;gap:8px;padding:12px 16px 6px;font:600 11.5px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kbt-group .count{background:var(--warn-soft);color:var(--warn);border-radius:999px;padding:2px 7px;letter-spacing:0}
+.kbt-hint{margin:0;padding:0 16px 6px;font-size:13px}
+.kbt-gap{display:grid;gap:3px;padding:10px 16px;border-bottom:1px solid var(--rule);background:var(--warn-soft)}
+.kbt-gap .t{font-weight:600;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.kbt-gap .acts{display:flex;gap:16px;flex-wrap:wrap}
+.kbt-art,.kbt-edit{display:grid;gap:14px;padding:26px 28px 30px;align-content:start;min-width:0}
+.kbt-art h3,.kbt-edit h3{font-size:clamp(21px, 2.2vw, 26px);line-height:1.15}
+.kbt-art .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.kbt-stats{margin:0;font:500 12.5px/1.4 var(--f-mono);color:var(--muted)}
+.kbt-body{max-width:76ch;font-size:15px;border-top:1px solid var(--rule);padding-top:14px;overflow-wrap:anywhere}
+.kbt-body h4{font:700 18px/1.25 var(--f-display);margin:1.1em 0 .35em}
+.kbt-body h4:first-child{margin-top:0}
+.kbt-body th,.kbt-body td{white-space:normal}
+.kbt-acts{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--rule);padding-top:14px}
+.kbt-acts a.btn{text-decoration:none;color:var(--ink)}
+.kbt-edit label{font-size:13.5px;font-weight:700;display:grid;gap:6px;max-width:76ch}
+.kbt-edit input,.kbt-edit select,.kbt-edit textarea{width:100%;background:var(--tint);border:1px solid var(--rule);border-radius:var(--r);padding:9px 12px;min-height:42px;font-weight:400}
+.kbt-edit textarea{resize:vertical;line-height:1.5;font-size:14.5px}
+.kbt-edit input:focus,.kbt-edit select:focus,.kbt-edit textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.kbt-edit .internal{max-width:76ch;margin:0}
+.kbt-err{margin:0;color:var(--fail);font-weight:600;font-size:14px}
+@media (max-width:920px){ .kbt.mac-work{grid-template-columns:minmax(0,1fr)} .kbt .mac-side{position:static;max-height:none;border-right:0;border-bottom:2px solid var(--ink)} .kbt-art,.kbt-edit{padding:18px 16px 22px} }
 /* how it works: a connected run of steps, then plain columns; cards only where something is hands-on or measured */
 .flow{gap:22px 0;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 0 4px}
 .step,.step:hover{background:none;border:0;border-radius:0;box-shadow:none;transform:none;padding:42px 18px 0 0}
@@ -657,6 +685,7 @@ section.view{gap:18px}
       <button role="tab" id="tab-triage" aria-controls="triage" aria-selected="false">Agent desk</button>
       <button role="tab" id="tab-reports" aria-controls="reports" aria-selected="false">Reports</button>
       <button role="tab" id="tab-macros" aria-controls="macros" aria-selected="false">Macro library</button>
+      <button role="tab" id="tab-kb" aria-controls="kb" aria-selected="false">Knowledge base</button>
       <button role="tab" id="tab-how" aria-controls="how" aria-selected="false">How it works</button>
     </div>
     <div class="navtools">
@@ -746,6 +775,22 @@ section.view{gap:18px}
         <div class="mac-list" id="mac-list" role="group" aria-label="Macros"></div>
       </div>
       <div class="mac-detail" id="mac-grid"></div>
+    </div>
+  </section>
+
+  <!-- KNOWLEDGE BASE -->
+  <section class="view" id="kb" role="tabpanel" aria-labelledby="tab-kb" hidden>
+    <div class="sec-head"><h2>Knowledge base <span>Help articles</span></h2><p>The articles the Keeper answers from. See which ones customers use, write new ones from tickets, and track the questions nothing answers yet.</p></div>
+    <div class="mac-work work kbt">
+      <div class="mac-side">
+        <div class="mac-top">
+          <input id="kb-q" placeholder="Search articles (refund, Slack, 2FA…)" aria-label="Search articles">
+          <select id="kb-cat" aria-label="Filter by category"><option value="">All categories</option></select>
+          <button class="btn" type="button" id="kb-new">New article</button>
+        </div>
+        <div class="mac-list" id="kb-list"></div>
+      </div>
+      <div class="mac-detail" id="kb-view"></div>
     </div>
   </section>
 
@@ -1234,7 +1279,7 @@ function makeSeaLife() {
 })();
 
 /* ---------- tabs ---------- */
-const TABS = ["chat","triage","reports","macros","how"];
+const TABS = ["chat","triage","reports","macros","kb","how"];
 function showTab(id, setHash = true){
   TABS.forEach(t => { $("#"+t).hidden = t!==id; $("#tab-"+t).setAttribute("aria-selected", t===id); });
   if (setHash) try { history.replaceState(null,"","#"+id); } catch {}
@@ -1274,6 +1319,8 @@ function renderTrace(q, hits, decision){
 function handoffMsg(reason, q){
   const txt = reason==="person" ? "Sure. I've passed this conversation to our support team, and they'll reply by email."
     : "I'm not certain about that one, so I've passed your question to our support team rather than guess.";
+  // A question the articles couldn't answer is a content gap: it shows up in the Knowledge base tab.
+  if (reason === "docs") kbGap(q, "desk");
   // The handoff is real: the question becomes a request in the agent desk's Live requests.
   let id;
   Desk.update(m => {
@@ -1295,10 +1342,10 @@ async function ask(q){
   if (HUMAN.test(q)){ renderTrace(q, [], {ok:false, why:"The customer asked for a person, so the bot steps aside immediately."}); handoffMsg("person", q); return; }
   // Follow-ups like "what about annual?" borrow the previous question's words.
   const followUp = lastQ && FOLLOW.test(q) && tokenize(q).length <= 3;
-  const hits = search(followUp ? `${lastQ} ${q}` : q, 3); if (!followUp) lastQ = q;
+  const hits = searchAll(followUp ? `${lastQ} ${q}` : q, 3); if (!followUp) lastQ = q;
   const ok = hits.length && confident(hits[0].score, hits[0].coverage);
   if (!ok){ renderTrace(q, hits, {ok:false, why: hits.length ? "The best match is too weak to trust, so this goes to the support team." : "Nothing in the help center covers this."}); handoffMsg("docs", q); return; }
-  const top = hits[0].c, src = `<span class="src">Source: <a href="${esc(top.url)}" target="_blank" rel="noopener">${esc(top.title)}</a></span>`;
+  const top = hits[0].c, src = `<span class="src">Source: <a href="#kb" data-kb-open="${esc(top.slug)}">${esc(top.title)}</a></span>`;
   const useLocal = chatMode === "local" && localModel, useClaude = chatMode === "ai" && sample, useCloud = chatMode === "cloud" && cloudOn;
   if (useLocal || useClaude || useCloud){
     const who = useLocal ? "Your local model" : useCloud ? "Llama 3.3 70B (Cloudflare)" : "Claude";
@@ -1569,6 +1616,185 @@ function kbOpenGaps() {
 }
 
 
+/* ---------- knowledge base: browse, measure and write the help articles ----------
+   The articles are the same ones the Keeper answers from. Built-in articles come from docs/ and are read-only.
+   Articles written here live in this browser (the desk store); once published, the help chat, the portal's
+   Keeper and its request-form suggestions can find them. Triage keeps using the built-in index only, so a
+   visitor's article can never change a triage result or the parity test. */
+const KB_CATS = [...new Set(D.kb.list.map(a => a.category)), "Other"];
+const ART_CAT = {billing:"Billing", refund:"Billing", seats:"Billing", cancellation:"Billing", account_access:"Account", security:"Account", data_privacy:"Account",
+  integrations:"Integrations", notifications:"Notifications", workspace_setup:"Projects", bug:"Troubleshooting", outage:"Troubleshooting"};
+let kbCur = null, kbEdit = null, allIdx = null, allStamp = "";
+function searchAll(q, k=3){
+  const stamp = kbStamp();
+  if (!stamp) return search(q, k);
+  if (stamp !== allStamp){ allIdx = kbIndex([...D.kb.chunks, ...kbPublished().flatMap(kbChunks)], tokenize); allStamp = stamp; }
+  return allIdx(q, k);
+}
+const kbArticles = () => [...D.kb.list.map(a => ({...a, builtin:true, status:"published"})), ...(Desk.data.articles || [])];
+const kbFind = slug => kbArticles().find(a => a.slug === slug);
+const artTitle = slug => kbFind(slug)?.title || slug;
+const kbSections = a => a.builtin ? CH.filter(c => c.slug === a.slug) : kbChunks(a);
+function portalArticleUrl(slug){
+  const rel = `${/\/demo\/(index\.html)?$/.test(location.pathname || "") ? "../" : ""}portal/#article/${slug}`;
+  try { return new URL(rel, String(location.href).split("#")[0]).href; } catch { return rel; }
+}
+const findTicket = id => [...Desk.data.requests, ...D.sets.sample.tickets, ...D.sets.unseen.tickets].find(t => t.id === id);
+const kbDirty = () => !!kbEdit && JSON.stringify([kbEdit.title, kbEdit.category, kbEdit.body]) !== kbEdit.orig;
+$("#kb-cat").innerHTML += KB_CATS.map(c => `<option>${esc(c)}</option>`).join("");
+
+function kbListHTML(){
+  const q = $("#kb-q").value.trim(), cat = $("#kb-cat").value, low = q.toLowerCase();
+  let arts = kbArticles().filter(a => !cat || a.category === cat);
+  if (q){
+    const hit = [...new Set(searchAll(q, 12).map(h => h.c.slug))];
+    arts = arts.filter(a => hit.includes(a.slug) || `${a.title} ${a.builtin ? "" : a.body}`.toLowerCase().includes(low));
+    arts.sort((a, b) => (hit.indexOf(a.slug) + 1 || 99) - (hit.indexOf(b.slug) + 1 || 99));
+  }
+  const pub = arts.filter(a => a.status === "published"), unpub = arts.filter(a => a.status !== "published");
+  if (!kbEdit && !arts.some(a => a.slug === kbCur)) kbCur = (pub[0] || unpub[0])?.slug || null;
+  const row = a => `<button type="button" class="mac-row kbt-row" data-kb="${esc(a.slug)}" ${!kbEdit && a.slug === kbCur ? 'aria-current="true"' : ""}><span class="t">${esc(a.title)}</span><span class="row">${a.builtin ? "" : '<span class="chip">Written here</span>'}${a.status !== "published" ? '<span class="lozenge" data-s="customer">Draft</span>' : ""}</span></button>`;
+  const gaps = q || cat ? [] : kbOpenGaps();
+  let html = gaps.length ? `<div class="kbt-group">Content gaps <span class="count">${gaps.length}</span></div><p class="kbt-hint note">Questions the Keeper couldn't answer from the articles.</p>` + gaps.slice(0, 8).map(g =>
+    `<div class="kbt-gap" data-gap="${esc(g.norm)}"><span class="t">“${esc(g.q)}”</span><span class="note">Asked ${g.count === 1 ? "once" : g.count + " times"} · ${g.source === "portal" ? "help portal" : "help chat"}</span>
+      <span class="acts"><button type="button" class="linkbtn" data-gap-write>Write article</button><button type="button" class="linkbtn" data-gap-dismiss>Dismiss</button></span></div>`).join("")
+    + (gaps.length > 8 ? `<p class="kbt-hint note">and ${gaps.length - 8} more</p>` : "") : "";
+  if (q) html += pub.map(row).join("");
+  else for (const c of KB_CATS){ const list = pub.filter(a => (KB_CATS.includes(a.category) ? a.category : "Other") === c); if (list.length) html += `<div class="kbt-group">${esc(c)}</div>` + list.map(row).join(""); }
+  if (unpub.length) html += `<div class="kbt-group">Drafts <span class="count">${unpub.length}</span></div>` + unpub.map(row).join("");
+  return html || `<p class="qnone">No articles match${q ? ` “${esc(q)}”` : ""}.</p>`;
+}
+function kbEditorHTML(){
+  const e = kbEdit;
+  return `<form class="kbt-edit" id="kbe" novalidate>
+    <h3>${e.id ? "Edit article" : "New article"}</h3>
+    ${e.from?.ticket ? `<p class="internal">Started from request ${esc(e.from.ticket)}. Check for customer details before you publish. Articles are public.</p>` : ""}
+    <label>Title<input id="kbe-title" maxlength="120" autocomplete="off" value="${esc(e.title)}"></label>
+    <label>Category<select id="kbe-cat">${KB_CATS.map(c => `<option ${c === e.category ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+    <label>Article<textarea id="kbe-body" rows="16" maxlength="8000">${esc(e.body)}</textarea></label>
+    <p class="note">Start a line with <code>## </code> to begin a section. **Bold**, lists and tables work too.</p>
+    <p class="kbt-err" id="kbe-err" role="alert" hidden></p>
+    <div class="kbt-acts"><button class="btn primary" type="button" data-kbe="publish">Publish</button><button class="btn" type="button" data-kbe="save">Save draft</button><button class="linkbtn" type="button" data-kbe="cancel">Cancel</button></div>
+  </form>`;
+}
+function kbViewHTML(){
+  if (kbEdit) return kbEditorHTML();
+  const a = kbFind(kbCur);
+  if (!a) return `<div class="empty"><p class="note">Pick an article, or write a new one.</p></div>`;
+  const secs = kbSections(a), s = kbStat(a.slug), votes = s.helpful + s.unhelpful, live = a.status === "published";
+  const from = a.from?.ticket ? `Started from request ${a.from.ticket}.` : a.from?.gap ? `Written for the question “${a.from.gap}”.` : "";
+  return `<article class="kbt-art">
+    <h3>${esc(a.title)}</h3>
+    <div class="meta"><span class="chip">${esc(a.category || "Other")}</span><span class="chip">${secs.length} section${secs.length === 1 ? "" : "s"}</span><span class="chip">${a.builtin ? "Built in" : "Written here"}</span>${live ? "" : '<span class="lozenge" data-s="customer">Draft</span>'}</div>
+    <p class="kbt-stats">${live ? `Viewed ${s.views} · Shared ${s.shared} · Solved ${s.solved}${votes ? ` · ${s.helpful} of ${votes} found it helpful` : ""}` : "Not published, so customers and the Keeper can't see it yet."}</p>
+    <div class="kbt-body md">${secs.map(c => `${c.heading === "Overview" ? "" : `<h4>${esc(c.heading)}</h4>`}${kbMd(c.text)}`).join("") || '<p class="note">This article is empty.</p>'}</div>
+    ${from ? `<p class="note">${esc(from)}</p>` : ""}
+    <div class="kbt-acts">
+      ${a.builtin ? "" : `<button class="btn" type="button" data-kba="edit">Edit</button><button class="btn" type="button" data-kba="${live ? "unpublish" : "publish"}">${live ? "Unpublish" : "Publish"}</button>`}
+      ${live ? `<a class="btn" href="${esc(portalArticleUrl(a.slug))}" target="_blank" rel="noopener">Open in portal ↗</a>` : ""}
+      ${a.builtin ? `<a class="linkbtn" href="${esc(D.kb.docs_url)}/${esc(a.slug)}.md" target="_blank" rel="noopener">Source file ↗</a>` : `<button class="linkbtn" type="button" data-kba="delete">Delete</button>`}
+    </div>
+  </article>`;
+}
+// While the editor is open, only the list is redrawn, so typing is never lost to a refresh from another tab.
+function renderKB(){
+  $("#kb-list").innerHTML = kbListHTML();
+  if (!kbEdit || !$("#kbe")) $("#kb-view").innerHTML = kbViewHTML();
+}
+function openArticle(slug){
+  if (kbDirty()){ showTab("kb"); toast("Save or cancel the article you're editing first."); return; }
+  kbEdit = null; kbCur = slug; $("#kb-q").value = ""; $("#kb-cat").value = "";
+  showTab("kb"); renderKB();
+  if (matchMedia("(max-width:920px)").matches) $("#kb-view").scrollIntoView({block:"start"});
+}
+function editArticle(id, prefill){
+  if (kbDirty()){ showTab("kb"); toast("Save or cancel the article you're editing first."); return; }
+  const a = id ? kbArticle(id) : null;
+  kbEdit = {id: a?.id || null, title: a?.title || "", category: a?.category || "Other", body: a?.body || "", from: a?.from || null, ...(prefill || {})};
+  kbEdit.orig = a ? JSON.stringify([a.title, a.category, a.body]) : JSON.stringify(["", "Other", ""]);
+  showTab("kb"); $("#kb-view").innerHTML = ""; renderKB(); $("#kbe-title")?.focus();
+  if (matchMedia("(max-width:920px)").matches) $("#kb-view").scrollIntoView({block:"start"});
+}
+// A reply reads like a letter; an article shouldn't. Drop the greeting, the opener and the sign-off.
+function stripLetter(text){
+  return String(text || "").replace(/^\s*hi\b[^\n]*,\s*\n+/i, "").replace(/Thank you for contacting Pharos[^.!?\n]*[.!?]\s*/i, "")
+    .replace(/\n\n[^\n]{1,30},\n[^\n]+(?:\n[^\n]+)?\s*$/, "").trim();
+}
+function draftFromTicket(t, r){
+  const last = [...Desk.stateOf(t).thread].reverse().find(e => e.who === "agent");
+  const solution = stripLetter(last ? last.text : (drafts[t.id]?.reply || draftText(r)));
+  return {title: t.subject.slice(0, 120), category: ART_CAT[r.category] || "Other", from: {ticket: t.id},
+    body: `## Problem\n${t.subject}\n\n## Solution\n${solution || "Write the steps that solved it."}`};
+}
+function saveArticle(publish){
+  const e = kbEdit, title = e.title.trim(), body = e.body.trim(), err = $("#kbe-err");
+  const fail = (msg, sel) => { err.textContent = msg; err.hidden = false; $(sel)?.focus(); };
+  if (!title) return fail("Give the article a title.", "#kbe-title");
+  if (publish && !kbChunks({slug:"x", title, body}).length) return fail("Write the article before you publish it.", "#kbe-body");
+  let slug, id = e.id;
+  Desk.update(m => {
+    const now = new Date().toISOString();
+    let a = id && m.articles.find(x => x.id === id);
+    if (!a){
+      m.kbSeq = (m.kbSeq || 0) + 1; id = `KB-${m.kbSeq}`;
+      a = {id, slug: `kb-${m.kbSeq}-${kbSlug(title)}`.replace(/-+$/, ""), status: "draft", from: e.from || null, created_at: now};
+      m.articles.push(a);
+      const t = e.from?.ticket && findTicket(e.from.ticket);
+      if (t) Desk.ensure(m, t).thread.push({who:"internal", name:"Alex", text:`Article draft ${id} started from this request.`, at: now});
+      const g = e.from?.gap && m.gaps.find(x => x.norm === kbNorm(e.from.gap));
+      if (g) g.article = id;
+    }
+    Object.assign(a, {title, category: e.category, body, updated_at: now});
+    if (publish) a.status = "published";
+    slug = a.slug;
+  });
+  kbEdit = null; kbCur = slug; $("#kb-q").value = ""; $("#kb-cat").value = "";
+  renderKB(); renderDetail();
+  toast(publish ? `${id} published. The Keeper and the help portal can use it now.` : `${id} saved as a draft.`);
+}
+$("#kb-q").addEventListener("input", renderKB); $("#kb-cat").addEventListener("change", renderKB);
+$("#kb-new").addEventListener("click", () => editArticle(null));
+$("#kb").addEventListener("input", e => {
+  if (!kbEdit) return;
+  const k = {"kbe-title":"title", "kbe-cat":"category", "kbe-body":"body"}[e.target.id];
+  if (k){ kbEdit[k] = e.target.value; $("#kbe-err").hidden = true; }
+});
+$("#kb").addEventListener("submit", e => e.preventDefault());
+$("#kb").addEventListener("click", e => {
+  const row = e.target.closest("[data-kb]");
+  if (row){
+    if (kbDirty()) return toast("Save or cancel the article you're editing first.");
+    kbEdit = null; kbCur = row.dataset.kb; renderKB(); $(`#kb-list [data-kb="${CSS.escape(kbCur)}"]`)?.focus({preventScroll:true});
+    if (matchMedia("(max-width:920px)").matches) $("#kb-view").scrollIntoView({block:"start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"});
+    return;
+  }
+  const gap = e.target.closest("[data-gap]"), g = gap && (Desk.data.gaps || []).find(x => x.norm === gap.dataset.gap);
+  if (g && e.target.closest("[data-gap-write]")) return editArticle(null, {title: g.q.slice(0, 120), from: {gap: g.q}});
+  if (g && e.target.closest("[data-gap-dismiss]")){
+    const set = v => { Desk.update(m => { const x = m.gaps.find(y => y.norm === g.norm); if (x) x.dismissed = v; }); renderKB(); };
+    set(true); return toast("Gap dismissed.", {label:"Undo", run: () => set(false)});
+  }
+  const act = e.target.closest("[data-kbe]")?.dataset.kbe;
+  if (act === "cancel"){ kbEdit = null; return renderKB(); }
+  if (act) return saveArticle(act === "publish");
+  const btn = e.target.closest("[data-kba]"), a = btn && kbArticle(kbCur);
+  if (!a) return;
+  const what = btn.dataset.kba;
+  if (what === "edit") return editArticle(a.id);
+  if (what === "delete"){
+    if (btn.dataset.sure !== "1"){ btn.dataset.sure = "1"; btn.textContent = "Delete this article?"; return; }
+    Desk.update(m => { m.articles = m.articles.filter(x => x.id !== a.id); for (const g2 of m.gaps) if (g2.article === a.id) g2.article = null; });
+    kbCur = null; renderKB(); return toast(`${a.id} deleted.`);
+  }
+  if (what === "publish" && !kbChunks(a).length) return toast("Write the article before you publish it.");
+  Desk.update(m => { const x = m.articles.find(y => y.id === a.id); x.status = what === "publish" ? "published" : "draft"; x.updated_at = new Date().toISOString(); });
+  renderKB(); toast(what === "publish" ? `${a.id} published.` : `${a.id} unpublished. Customers can't see it now.`);
+});
+// Any "open this article" link on the page (chat sources, ticket sidebar, Grounded in) lands in the Knowledge base tab.
+document.addEventListener("click", e => { const a = e.target.closest("[data-kb-open]"); if (!a) return; e.preventDefault(); openArticle(a.dataset.kbOpen); });
+if (!$("#kb").hidden) renderKB();
+
+
 /* ---------- agent desk: queue + issue view (modeled on Jira Service Management) ---------- */
 const ORDER = {urgent:0, high:1, normal:2, low:3};
 const HANDLED = new Set(["customer","resolved","closed"]);
@@ -1829,7 +2055,7 @@ function composerHTML(t, r, st){
 }
 function sideHTML(t, r, st){
   const sla = slaState(t, r), row = (k, v) => `<div class="srow"><span class="eyebrow">${k}</span><span>${v}</span></div>`;
-  const kbSeen = new Set(), kb = search(`${t.subject} ${t.body}`, 6).filter(h => h.score > 1.5 && !kbSeen.has(h.c.slug) && kbSeen.add(h.c.slug)).slice(0, 3);
+  const kbSeen = new Set(), kb = searchAll(`${t.subject} ${t.body}`, 6).filter(h => h.score > 1.5 && !kbSeen.has(h.c.slug) && kbSeen.add(h.c.slug)).slice(0, 3);
   return `<aside class="issue-side" aria-label="Request details">
     ${custHTML(t)}
     <label class="srow"><span class="eyebrow">Status</span>
@@ -1846,9 +2072,10 @@ function sideHTML(t, r, st){
     ${row("Macro", `<span class="mono">${r.macro_id}</span> ${esc(r.macro_title)}`)}
     <div class="srow"><span class="eyebrow">Labels</span><span class="tags">${r.tags.map(x=>`<span class="chip">#${esc(x)}</span>`).join("")}</span></div>
     <div class="kb"><span class="eyebrow">Knowledge base</span>
-      ${kb.length ? kb.map(h=>`<div class="kb-item"><a href="${esc(h.c.url)}" target="_blank" rel="noopener">${esc(h.c.title)}</a><span class="note">${esc(h.c.heading)}</span>
-        ${curSet!=="own" && r.category!=="spam" ? `<button class="linkbtn" data-share="${esc(h.c.slug)}" data-title="${esc(h.c.title)}" data-url="${esc(h.c.url)}">Share with customer</button>` : ""}</div>`).join("")
+      ${kb.length ? kb.map(h=>`<div class="kb-item"><a href="#kb" data-kb-open="${esc(h.c.slug)}">${esc(h.c.title)}</a><span class="note">${esc(h.c.heading)}</span>
+        ${curSet!=="own" && r.category!=="spam" ? `<button class="linkbtn" data-share="${esc(h.c.slug)}" data-title="${esc(h.c.title)}" data-url="${esc(portalArticleUrl(h.c.slug))}">Share with customer</button>` : ""}</div>`).join("")
         : '<p class="note">No closely matching articles.</p>'}
+      ${curSet!=="own" && r.category!=="spam" ? `<button class="linkbtn" type="button" data-draft-article>Draft article from this ticket</button>` : ""}
     </div>
   </aside>`;
 }
@@ -1884,7 +2111,7 @@ function renderDetail(){
       ${curSet==="own" ? `<div><div class="draft-h"><h3>Draft reply</h3><span class="engine">${esc(r.engine==="rules"?"Offline rules engine":r.engine)}</span><span class="draft-actions">
         <button class="btn cloud-only" data-cloud ${cloudOn?"":"hidden"}>Draft with AI</button><button class="btn ai-only" data-ai ${sample?"":"hidden"}>Draft with Claude</button><button class="btn local-only" data-local ${localModel?"":"hidden"}>Draft with local AI</button></span></div>
         <div class="draft">${r.draft_reply ? esc(r.draft_reply).replace(/\[\[fill in: ([^\]]+)\]\]/g,'<span class="fillin">$1</span>') : '<span class="note">No reply. Closed as spam.</span>'}</div></div>` : ""}
-      <p class="note">Grounded in: ${r.cited_articles.map(s=>`<a href="${esc(D.kb.docs_url)}/${esc(s)}.md" target="_blank" rel="noopener">${esc(s)}</a>`).join(", ")}</p>
+      <p class="note grounded">Grounded in: ${r.cited_articles.map(s=>`<a href="#kb" data-kb-open="${esc(s)}">${esc(artTitle(s))}</a>`).join(", ")}</p>
     </div>
     ${sideHTML(t, r, st)}
   </div>`;
@@ -1941,9 +2168,11 @@ function bindDetail(t, r){
     const line = `This article walks through it step by step: ${b.dataset.title} (${b.dataset.url})`;
     // put the link above the sign-off ("Best,", "Talk soon," … then the name)
     const sign = d.reply.match(/\n\n[^\n]{1,30},\n[^\n]+(?:\n[^\n]+)?\s*$/);
+    if (!d.reply.includes(b.dataset.url)) kbBump(b.dataset.share, "shared");
     d.reply = d.reply.includes(b.dataset.url) ? d.reply : sign ? d.reply.slice(0, sign.index) + `\n\n${line}` + d.reply.slice(sign.index) : `${d.reply}${d.reply ? "\n\n" : ""}${line}`;
     renderDetail(); toast("Article link added to your reply.");
   }));
+  q("[data-draft-article]")?.addEventListener("click", () => editArticle(null, draftFromTicket(t, r)));
   const cp = q("[data-copy]"); if (cp) cp.addEventListener("click", () => copyText(ta?.value || "", cp));
   document.querySelectorAll("#detail [data-ai], #detail [data-local], #detail [data-cloud]").forEach(ab => ab.addEventListener("click", async () => {
     const engine = ab.hasAttribute("data-local") ? "local" : ab.hasAttribute("data-cloud") ? "cloud" : "claude";
@@ -1998,6 +2227,7 @@ addEventListener("storage", e => {
   }
   renderQueue();
   if (!$("#reports").hidden) renderReports();
+  if (!$("#kb").hidden) renderKB();
 });
 setInterval(() => { if (curSet === "live" && !document.hidden) renderQueue(); }, 60000);
 
@@ -2182,6 +2412,7 @@ function renderReports(){
       ["Median first reply", med === null ? "—" : med < 60000 ? "Under 1m" : fmtDur(med), med === null ? "No replies yet" : "from request to first answer"],
       ["Satisfaction", rated.length ? Math.round(great / rated.length * 100) + "%" : "—", rated.length ? `${great} of ${rated.length} rated Great` : "Resolve a request, then rate it in the help portal"],
       ["Solved by articles", Desk.data.deflected || 0, "portal questions answered without a ticket"],
+      ["Content gaps", kbOpenGaps().length, "questions the articles couldn't answer"],
     ];
     note = tickets.length ? "From the live requests in this browser." : "No live requests yet. Raise one in the help portal or simulate an email on the Agent desk.";
   } else {
@@ -2221,7 +2452,7 @@ document.querySelectorAll("#rep-seg button").forEach(b => b.addEventListener("cl
     tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
   $("#rep-charts").addEventListener("mouseleave", () => { tip.hidden = true; });
 })();
-window.onTabShown = id => { beat(); if (id === "reports") renderReports(); };
+window.onTabShown = id => { beat(); if (id === "reports") renderReports(); if (id === "kb") renderKB(); };
 if (!$("#reports").hidden) renderReports();
 
 /* ---------- command palette (Ctrl/Cmd + K) ---------- */
@@ -2231,7 +2462,7 @@ if (!$("#reports").hidden) renderReports();
   const kbar = $("#kbar"), input = $("#kbar-q"), list = $("#kbar-list");
   let items = [], active = 0, lastFocus = null;
   const recent = [];
-  const tabNames = {chat:"Help chat", triage:"Agent desk", reports:"Reports", macros:"Macro library", how:"How it works"};
+  const tabNames = {chat:"Help chat", triage:"Agent desk", reports:"Reports", macros:"Macro library", kb:"Knowledge base", how:"How it works"};
   function openTicket(set, id){
     curSet = set; document.querySelectorAll("#set-seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.set === set));
     curId = id; showTab("triage"); renderQueue(); renderDetail();
@@ -2247,8 +2478,8 @@ if (!$("#reports").hidden) renderReports();
       out.push({group:"Tickets", kind:t.id, label:`${t.subject} · ${t.customer.business}`, run:() => openTicket(key, t.id)});
     for (const m of D.macros) out.push({group:"Macros", kind:m.id, label:m.title, run:() => { showTab("macros"); $("#mac-cat").value = ""; $("#mac-q").value = m.title; renderMacros(); }});
     const seen = new Set();
-    for (const c of CH){ const key = c.title + c.heading; if (seen.has(key)) continue; seen.add(key);
-      out.push({group:"Help center", kind:"doc", label:`${c.title} › ${c.heading}`, run:() => { showTab("chat"); ask(c.heading === "Overview" ? c.title : c.heading); }}); }
+    for (const c of [...CH, ...kbPublished().flatMap(kbChunks)]){ const key = c.title + c.heading; if (seen.has(key)) continue; seen.add(key);
+      out.push({group:"Help center", kind:"doc", label:`${c.title} › ${c.heading}`, run:() => openArticle(c.slug)}); }
     return out;
   }
   // Fuzzy match: every typed character appears in order; contiguous runs and word starts score higher.
