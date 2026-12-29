@@ -56,6 +56,39 @@ def replace_once(text: str, marker: str, value: str, where: str) -> str:
     return text.replace(marker, value)
 
 
+def add_csp(html: str, connect: list[str], where: str) -> str:
+    """Add a Content-Security-Policy that lets only this page's own script run.
+
+    The pages are static files on GitHub Pages, which can't send security headers, so the policy rides in a
+    <meta> tag. The one inline script is allowed by its SHA-256 hash: anything injected later (a script tag,
+    an onclick, a javascript: link) is refused by the browser even if an escape were ever missed. Network
+    calls are limited to the Worker (and the local Ollama address on the agent page).
+    """
+    import base64, hashlib, re
+    scripts = re.findall(r"<script>(.*?)</script>", html, flags=re.S)
+    if len(scripts) != 1 or len(re.findall(r"<script\b", html)) != 1:
+        raise RuntimeError(f"Expected exactly one inline <script> in {where}")
+    digest = base64.b64encode(hashlib.sha256(scripts[0].encode("utf-8")).digest()).decode()
+    policy = "; ".join([
+        "default-src 'none'",
+        f"script-src 'sha256-{digest}'",
+        "style-src 'unsafe-inline' https://fonts.googleapis.com",
+        "font-src https://fonts.gstatic.com",
+        "img-src 'self' data:",
+        "connect-src " + (" ".join(connect) if connect else "'none'"),
+        "base-uri 'none'",
+        "form-action 'none'",
+    ])
+    tag = f'<meta http-equiv="Content-Security-Policy" content="{policy}">'
+    return replace_once(html, '<meta charset="utf-8">', '<meta charset="utf-8">\n' + tag, where)
+
+
+def origin_of(url: str) -> list[str]:
+    from urllib.parse import urlsplit
+    u = urlsplit(url or "")
+    return [f"{u.scheme}://{u.netloc}"] if u.scheme in ("http", "https") and u.netloc else []
+
+
 def set_worker_url(text: str, worker_url: str, where: str) -> str:
     """Rewrite `const WORKER_URL = /*__WORKER_URL__*/"...";` with the configured Worker address."""
     lines = text.splitlines(keepends=True)
@@ -136,9 +169,11 @@ def main() -> None:
     blob = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     out = replace_once(template, "/*__DEMO_DATA__*/null", blob, "demo/template.html")
     # demo/ sits one folder down, so its portal link needs to climb back out.
-    (ROOT / "demo" / "index.html").write_text(out.replace('href="portal/"', 'href="../portal/"').replace('href="assets/', 'href="../assets/'), encoding="utf-8")
+    desk_connect = origin_of(worker_url) + ["http://localhost:11434"]   # the Worker, and Ollama on the visitor's own machine
+    demo_page = out.replace('href="portal/"', 'href="../portal/"').replace('href="assets/', 'href="../assets/')
+    (ROOT / "demo" / "index.html").write_text(add_csp(demo_page, desk_connect, "demo/index.html"), encoding="utf-8")
     # GitHub Pages serves the root file as-is, so give it a doctype (keeps browsers out of quirks mode).
-    root_page = '<!doctype html>\n<html lang="en">\n' + out + "\n</html>\n"
+    root_page = '<!doctype html>\n<html lang="en">\n' + add_csp(out, desk_connect, "index.html") + "\n</html>\n"
     (ROOT / "index.html").write_text(root_page, encoding="utf-8")
 
     # Public portal: help-center content only, never tickets or macros.
@@ -152,7 +187,7 @@ def main() -> None:
                    "security_override": tx.SECURITY_OVERRIDE}
     portal_blob = json.dumps(portal_data, ensure_ascii=False).replace("</", "<\\/")
     portal_out = replace_once(portal, "/*__PORTAL_DATA__*/null", portal_blob, "portal/template.html")
-    (ROOT / "portal" / "index.html").write_text(portal_out, encoding="utf-8")
+    (ROOT / "portal" / "index.html").write_text(add_csp(portal_out, origin_of(worker_url), "portal/index.html"), encoding="utf-8")
 
     # Worker: the system prompts live server-side, so visitors can't repurpose the model.
     prompts = {"chat": chat.SYSTEM,

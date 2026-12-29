@@ -14,7 +14,7 @@ const Desk = (() => {
   // articles: written in this browser. gaps: questions the articles couldn't answer. kbStats: per-article usage.
   // incidents: several requests about one problem, linked so they can be updated together.
   const blank = () => ({ v: 1, seq: 100, requests: [], state: {}, deflected: 0, profile: null,
-    articles: [], kbSeq: 0, gaps: [], kbStats: {}, incidents: [], incSeq: 0 });
+    articles: [], kbSeq: 0, gaps: [], kbStats: {}, incidents: [], incSeq: 0, macroKeys: {}, lookups: null });   // macroKeys: macro id -> the digit of its Alt shortcut. lookups: the agent's own "search in…" sites (null = the defaults)
   let mem = blank();
   function load() {
     try {

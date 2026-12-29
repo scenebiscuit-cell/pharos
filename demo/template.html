@@ -746,6 +746,33 @@ section.view{gap:18px}
   .issue-side{gap:22px;padding:28px 22px}
 }
 @media (min-width:1101px){ .desk .issue{grid-template-columns:minmax(0,1fr) minmax(0,290px)} .desk .issue-main{padding-right:8px} }
+
+/* ---------- right-click search menu and its settings ---------- */
+.ctx{position:fixed;z-index:60;min-width:220px;max-width:min(320px,calc(100vw - 16px));background:var(--sheet);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);padding:6px;display:grid}
+.ctx-h{margin:0;padding:6px 10px 8px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--rule);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctx button{border:0;background:none;text-align:left;padding:9px 10px;border-radius:6px;cursor:pointer;font-size:14px;min-height:38px}
+.ctx button:hover,.ctx button:focus-visible{background:var(--accent-soft);outline:none}
+.ctx .ctx-set{border-top:1px solid var(--rule);border-radius:0 0 6px 6px;color:var(--muted)}
+.lk-panel{width:min(620px,100%);display:grid;gap:12px}
+.lk-panel .keys-h{margin-bottom:0}
+.lk-panel p{margin:0}
+.lk-row{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:10px;align-items:end;margin-bottom:10px}
+.lk-row label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.lk-row input{width:100%;min-width:0;min-height:40px;border:1px solid var(--rule);border-radius:var(--r);background:var(--tint);padding:7px 10px;font-weight:400}
+.lk-row .linkbtn{min-height:40px}
+@media (max-width:560px){ .lk-row{grid-template-columns:minmax(0,1fr)} .lk-row .linkbtn{justify-self:start} }
+/* ---------- macro picker in the reply box, and the shortcut key setting ---------- */
+.slash-anchor{position:relative;height:0;margin-top:-12px}
+.slash{position:fixed;z-index:30;background:var(--sheet);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);padding:6px}
+.slash .kbar-item{min-height:40px}
+.slash kbd,.mac-row kbd{flex:none}
+.slash-foot{margin:4px 0 0;padding:7px 12px 3px;border-top:1px solid var(--rule);font-size:12px;color:var(--muted)}
+.ctabs .slash-hint{margin-left:auto;align-self:center;font-size:12.5px;color:var(--muted);white-space:nowrap}
+@media (max-width:640px){ .ctabs .slash-hint{display:none} }
+.mac-key{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px}
+.mac-key label{font-weight:700}
+.mac-key select{min-height:40px;border:1px solid var(--rule);border-radius:var(--r);background:var(--tint);padding:6px 10px}
+.mac-key .note{flex:1 1 240px}
 </style>
 
 <a class="skip" href="#main">Skip to the demo</a>
@@ -858,7 +885,7 @@ section.view{gap:18px}
   </section>
 
   <section class="view" id="macros" role="tabpanel" aria-labelledby="tab-macros" hidden>
-    <div class="sec-head"><h2>Macro library <span>24 on-policy replies</span></h2><p>Each macro sets tags, priority, and status and carries an internal note for the agent. Highlighted fields are filled in per ticket. Exports to CSV for most helpdesks.</p></div>
+    <div class="sec-head"><h2>Macro library <span>24 on-policy replies</span></h2><p>Each macro sets tags, priority, and status and carries an internal note for the agent. Highlighted fields are filled in per ticket. Give a macro a shortcut key here, or type / in any reply to search them. Exports to CSV for most helpdesks.</p></div>
     <div class="mac-work work">
       <div class="mac-side">
         <div class="mac-top">
@@ -972,6 +999,17 @@ section.view{gap:18px}
     <p class="note">On the Agent desk, when you're not typing in a box.</p>
   </div>
 </div>
+<div class="ctx" id="ctx" role="menu" aria-label="Search the highlighted text" hidden></div>
+<div class="kbar keys" id="lookups" hidden role="dialog" aria-modal="true" aria-labelledby="lookups-h">
+  <form class="kbar-panel keys-panel lk-panel" id="lk-form" novalidate>
+    <div class="keys-h"><h2 id="lookups-h">Search sites</h2><button type="button" class="linkbtn" id="lk-close">Close</button></div>
+    <p class="note">Highlight any text on the desk and right-click it to search the knowledge base or one of these sites. Put <code>{q}</code> in the address where the highlighted text should go.</p>
+    <div id="lk-rows"></div>
+    <p class="kbt-err" id="lk-err" role="alert" hidden></p>
+    <div class="kbt-acts"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="lk-add">Add a site</button><button class="linkbtn" type="button" id="lk-reset">Use the defaults</button></div>
+    <p class="note">The highlighted text is sent to the site you choose, so keep customer details out of public search engines.</p>
+  </form>
+</div>
 <div id="toast-root" aria-live="polite"></div>
 
 
@@ -1046,6 +1084,92 @@ async function copyText(text, btn){
   catch { const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy"); done();}catch{} ta.remove(); }
 }
 const MACROS = Object.fromEntries(D.macros.map(m=>[m.id,m]));
+
+/* ---------- macros while writing: type / in a reply to search them, or press a key set in the Macro library ----------
+   An untouched draft is replaced by the macro. If the agent has already written something, only the macro's middle
+   (no greeting or sign-off) goes in at the cursor. Either way one Undo puts the text back. */
+var slash = null, slashPlace = null;   // the open picker: {start, end, q, items, i}, and how to reposition it
+addEventListener("scroll", () => slashPlace?.(), {passive:true}); addEventListener("resize", () => slashPlace?.());
+const MAC_ALT = (() => { try { return /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "Option" : "Alt"; } catch (e) { return "Alt"; } })();
+const macKeys = () => Desk.data.macroKeys || {};
+function macroText(m, t, mode){
+  const first = mode === "all" ? "{first name}" : t.customer?.anonymous ? "there" : (t.customer?.name || "there").trim().split(" ")[0] || "there";
+  return fill(m.body, {customer_first_name: first, agent_name: D.agent})[0].replace(/\[\[fill in: ([^\]]+)\]\]/g, "[$1]");
+}
+function slashFind(q, r){
+  const keys = macKeys(), words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hay = m => `${m.id} ${m.title} ${m.category.replace(/_/g, " ")} ${m.actions.tags.join(" ")}`.toLowerCase();
+  const rank = m => q && keys[m.id] === q ? 0 : !q && keys[m.id] ? 1 : m.id === r?.macro_id ? 2 : q && m.title.toLowerCase().split(/\W+/).some(w => w.startsWith(words[0])) ? 3 : 4;
+  return D.macros.filter(m => m.body && (keys[m.id] === q || words.every(w => hay(m).includes(w))))
+    .map((m, i) => [rank(m), !q && keys[m.id] ? +keys[m.id] : i, m]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 6).map(x => x[2]);
+}
+function applyMacro(m, d, t, r, tok){
+  const ta = $("#cmp"); if (!ta || !m?.body || d.mode === "note") return;
+  const prev = ta.value, base = tok ? prev.slice(0, tok.start) + prev.slice(tok.end) : prev;
+  const flat = v => v.replace(/\s+/g, " ").trim(), text = macroText(m, t, d.mode), mode = d.mode, was = {text: base, macro: d.macro};
+  const whole = !flat(base) || flat(base) === flat(mode === "all" ? ALL_TEMPLATE : draftText(r));
+  let next = text, caret = text.length;
+  if (!whole){
+    const typing = tok || document.activeElement === ta, sign = base.lastIndexOf("\n\nBest,");
+    const at = tok ? tok.start : typing ? ta.selectionStart : sign >= 0 ? sign : base.length, part = (typing ? "" : "\n\n") + stripLetter(text);
+    next = base.slice(0, at) + part + base.slice(at); caret = at + part.length;
+  }
+  d[mode] = next; if (whole && mode === "reply") d.macro = m.id;
+  slash = null; renderDetail(); setTyping(true);
+  const box = $("#cmp"); if (box){ box.focus(); box.setSelectionRange(caret, caret); }
+  toast(`${m.id} ${whole ? "replaced the draft" : "added to your reply"}.`, {label:"Undo", run: () => {
+    const dd = drafts[t.id]; if (!dd) return; dd[mode] = was.text; dd.macro = was.macro;
+    if (curId === t.id){ renderDetail(); $("#cmp")?.focus(); } }});
+}
+function bindSlash(ta, d, t, r){
+  slash = null;
+  const anchor = document.createElement("div"); anchor.className = "slash-anchor";
+  anchor.innerHTML = '<div class="slash" id="slash" role="listbox" aria-label="Macros" hidden></div>';
+  ta.after(anchor); ta.setAttribute("aria-controls", "slash");
+  const list = anchor.firstChild;
+  const close = () => { slash = null; list.hidden = true; ta.removeAttribute("aria-activedescendant"); };
+  const draw = () => {
+    const keys = macKeys();
+    list.innerHTML = slash.items.map((m, i) => `<button type="button" role="option" class="kbar-item" id="sl-${i}" data-sl="${m.id}" aria-selected="${i === slash.i}"><span class="k">${m.id}</span><span class="t">${esc(m.title)}</span>${keys[m.id] ? `<kbd>${MAC_ALT} ${esc(keys[m.id])}</kbd>` : ""}</button>`).join("")
+      + `<p class="slash-foot">↑ ↓ to choose · Enter to insert · Esc to close</p>`;
+    list.hidden = false; ta.setAttribute("aria-activedescendant", "sl-" + slash.i); place();
+  };
+  // Fixed to the window so the panel's edge can't cut it off: below the reply box when there is room, else above it.
+  const place = () => {
+    if (!slash || list.hidden) return;
+    const r = ta.getBoundingClientRect(), h = list.offsetHeight, below = r.bottom + 6 + h <= innerHeight - 8;
+    list.style.left = Math.max(8, r.left) + "px"; list.style.width = Math.min(480, r.width, innerWidth - 16) + "px";
+    list.style.top = (below ? r.bottom + 6 : Math.max(8, r.top - h - 6)) + "px";
+  };
+  slashPlace = place;
+  const sync = () => {
+    const pos = ta.selectionStart, hit = ta.value.slice(0, pos).match(/(^|\s)\/([^\n\/]{0,24})$/);
+    const q = hit ? hit[2].trim() : "", items = hit ? slashFind(q, r) : [];
+    if (!items.length) return close();
+    slash = {start: pos - hit[2].length - 1, end: pos, q, items, i: slash && slash.q === q ? Math.min(slash.i, items.length - 1) : 0};
+    draw();
+  };
+  ta.addEventListener("input", sync);
+  ta.addEventListener("keydown", e => {
+    if (!slash) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); slash.i = (slash.i + (e.key === "ArrowDown" ? 1 : -1) + slash.items.length) % slash.items.length; draw(); }
+    else if (e.key === "Enter" || e.key === "Tab"){ e.preventDefault(); applyMacro(slash.items[slash.i], d, t, r, slash); }
+    else if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); close(); }
+  });
+  ta.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== ta && list.isConnected) close(); }, 150));
+  list.addEventListener("mousedown", e => e.preventDefault());   // keep the caret in the reply while clicking
+  list.addEventListener("click", e => { const b = e.target.closest("[data-sl]"); if (b && slash) applyMacro(MACROS[b.dataset.sl], d, t, r, slash); });
+}
+document.addEventListener("keydown", e => {
+  if (!e.altKey || e.ctrlKey || e.metaKey || !/^Digit[1-9]$/.test(e.code || "")) return;
+  if ($("#triage").hidden || curSet === "own" || !curId || !$("#kbar").hidden) return;
+  const keys = macKeys(), id = Object.keys(keys).find(k => keys[k] === e.code.slice(5));
+  const t = id && setData().tickets.find(x => x.id === curId), d = t && drafts[t.id];
+  if (!d || !$("#cmp")) return;
+  e.preventDefault();
+  if (d.mode === "note"){ d.mode = "reply"; renderDetail(); }
+  applyMacro(MACROS[id], d, t, resultFor(t.id), null);
+});
 const TX = D.taxonomy;
 const catLabel = c => c.replace(/_/g," ");
 const capFirst = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
@@ -1940,7 +2064,7 @@ function bindQueueTools(){
         {who:"system", text:`Email to support@pharos.example became request ${id}`, at:t.created_at},
         {who:"customer", name:e.customer.name, text:e.body, at:t.created_at}]};
     });
-    curId = id; renderQueue(); renderDetail(); toast(`New email from ${Desk.data.requests.at(-1).customer.name}: ${id}`);
+    curId = id; renderQueue(); renderDetail(); toast(`New email from ${esc(Desk.data.requests.at(-1).customer.name)}: ${esc(id)}`);
   });
 }
 function verdictHTML(r){
@@ -1964,7 +2088,7 @@ function composerHTML(t, r, st){
   const d = drafts[t.id] || (drafts[t.id] = {reply: draftText(r), note: "", mode: "reply"});
   if (r.category === "spam") return `<div class="composer-box"><p class="note">This looks like a vendor pitch, so there's nothing to reply to.</p>
     <div class="draft-actions"><button class="btn primary" data-close>Close as spam</button></div></div>`;
-  const ph = /\[[^\]]+\]/.test(d.reply), mac = MACROS[r.macro_id];
+  const ph = /\[[^\]]+\]/.test(d.reply), mac = MACROS[d.macro || r.macro_id];
   const inc = incidentOf(t), linked = inc ? linkedTickets(inc).filter(x => Desk.stateOf(x).status !== "closed") : [];
   if (d.mode === "all" && !inc) d.mode = "reply";
   if (inc && d.all === undefined) d.all = ALL_TEMPLATE;
@@ -1974,6 +2098,7 @@ function composerHTML(t, r, st){
       <button role="tab" type="button" data-mode="reply" aria-selected="${d.mode==="reply"}">Reply to customer</button>
       <button role="tab" type="button" data-mode="note" aria-selected="${d.mode==="note"}">Add internal note</button>
       ${inc ? `<button role="tab" type="button" data-mode="all" aria-selected="${d.mode==="all"}">Update all linked (${linked.length})</button>` : ""}
+      ${d.mode==="note" ? "" : `<span class="slash-hint">Type <kbd>/</kbd> for macros</span>`}
     </div>
     ${d.mode==="reply" && mac?.internal_note ? `<p class="macro-note"><span class="eyebrow">Macro note on ${mac.id}</span>${esc(mac.internal_note)}</p>` : ""}
     ${d.mode==="all" ? `<p class="note">Goes to ${linked.length} linked request${linked.length === 1 ? "" : "s"} as a reply from you. <b>{first name}</b> becomes each customer's first name.</p>` : ""}
@@ -2075,6 +2200,7 @@ function bindDetail(t, r){
   q("[data-backq]")?.addEventListener("click", () => { phoneOpen = false; syncPhone(); const row = $(`#queue .qitem[data-id="${t.id}"]`); row?.scrollIntoView({block: "center"}); row?.focus({preventScroll: true}); });
   const ta = q("#cmp");
   if (ta) ta.addEventListener("input", () => { d[d.mode] = ta.value; if (d.mode !== "note") setTyping(true); });
+  if (ta && d.mode !== "note") bindSlash(ta, d, t, r);
   document.querySelectorAll("#detail [data-go]").forEach(b => b.addEventListener("click", () => goTicket(b.dataset.go, b.dataset.id)));
   document.querySelectorAll("#detail .ctabs [data-mode]").forEach(b => b.addEventListener("click", () => { d.mode = b.dataset.mode; renderDetail(); $("#cmp")?.focus(); }));
   const snapshot = () => JSON.stringify(Desk.data.state[t.id] || null);
@@ -2293,18 +2419,22 @@ const cats = [...new Set(D.macros.map(m=>m.category))];
 $("#mac-cat").innerHTML += cats.map(c=>`<option value="${c}">${catLabel(c)}</option>`).join("");
 let curMacro = null;
 function renderMacros(){
-  const q = $("#mac-q").value.toLowerCase().trim(), c = $("#mac-cat").value;
+  const q = $("#mac-q").value.toLowerCase().trim(), c = $("#mac-cat").value, keys = macKeys();
+  const owner = Object.fromEntries(Object.entries(keys).map(([id, k]) => [k, id]));
   const list = D.macros.filter(m => (!c || m.category===c) && (!q || (m.title+" "+m.body+" "+m.actions.tags.join(" ")).toLowerCase().includes(q)));
   if (!list.some(m => m.id === curMacro)) curMacro = list[0]?.id || null;
   $("#mac-count").textContent = list.length === D.macros.length ? `${list.length} macros` : `${list.length} of ${D.macros.length}`;
   $("#mac-list").innerHTML = list.map(m=>`<button type="button" class="mac-row" data-mac="${m.id}" ${m.id===curMacro?'aria-current="true"':""}>
     <span class="mono">${m.id}</span><span class="t">${esc(m.title)}</span>
-    <span class="row">${catChip(m.category)}<span class="pill p-${m.actions.priority}">${m.actions.priority}</span></span></button>`).join("");
+    <span class="row">${catChip(m.category)}<span class="pill p-${m.actions.priority}">${m.actions.priority}</span>${keys[m.id] ? `<kbd>${MAC_ALT} ${esc(keys[m.id])}</kbd>` : ""}</span></button>`).join("");
   const m = MACROS[curMacro];
   $("#mac-grid").innerHTML = m ? `<article class="mac">
     <div class="mac-h"><span class="mono">${m.id}</span><h3>${esc(m.title)}</h3>${m.body?`<button class="btn" data-copy="${m.id}">Copy reply</button>`:""}</div>
     <div class="meta">${catChip(m.category)}<span class="pill p-${m.actions.priority}">${m.actions.priority}</span><span class="chip">status: ${m.actions.status}</span>${m.actions.tags.map(t=>`<span class="chip">#${esc(t)}</span>`).join("")}</div>
     ${m.internal_note?`<div class="internal">${esc(m.internal_note)}</div>`:""}
+    ${m.body ? `<div class="mac-key"><label for="mac-key">Shortcut key</label><select id="mac-key" data-mac-key="${m.id}"><option value="">None</option>${[1,2,3,4,5,6,7,8,9].map(n =>
+      `<option value="${n}" ${keys[m.id] === String(n) ? "selected" : ""}>${MAC_ALT} + ${n}${owner[n] && owner[n] !== m.id ? ` (now ${owner[n]})` : ""}</option>`).join("")}</select>
+      <span class="note">Press it on a ticket to use this macro, or type <kbd>/</kbd> in a reply to search all of them.</span></div>` : ""}
     <pre>${m.body ? esc(m.body).replace(/\{\{(\w+)\}\}/g,'<span class="ph">$1</span>') : "No reply is sent. The ticket is closed and marked as spam."}</pre>
   </article>` : `<div class="empty"><p class="note">No macros match “${esc(q)}”${c ? ` in ${esc(catLabel(c))}` : ""}.</p><button class="btn" id="mac-clear">Clear search</button></div>`;
   const clr = $("#mac-clear"); if (clr) clr.addEventListener("click", () => { $("#mac-q").value = ""; $("#mac-cat").value = ""; renderMacros(); $("#mac-q").focus(); });
@@ -2316,6 +2446,13 @@ $("#mac-list").addEventListener("click", e => {
   $(`#mac-list [data-mac="${curMacro}"]`)?.focus({preventScroll:true});
   // stacked layout (phones): bring the chosen macro into view
   if (matchMedia("(max-width:920px)").matches) $("#mac-grid").scrollIntoView({block:"start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"});
+});
+$("#mac-grid").addEventListener("change", e => {
+  const sel = e.target.closest("[data-mac-key]"); if (!sel) return;
+  const id = sel.dataset.macKey, key = sel.value; let from = null;
+  Desk.update(m => { const k = (m.macroKeys ||= {}); for (const x of Object.keys(k)) if (k[x] === key && x !== id){ from = x; delete k[x]; } if (key) k[id] = key; else delete k[id]; });
+  renderMacros(); $("#mac-key")?.focus({preventScroll:true});
+  toast(key ? `${MAC_ALT} + ${key} now inserts ${id}${from ? `. It was ${from}'s key` : ""}.` : `${id} has no shortcut key now.`);
 });
 $("#mac-grid").addEventListener("click", e => {
   const b = e.target.closest("[data-copy]"); if (b) return copyText(MACROS[b.dataset.copy].body, b);
@@ -2365,7 +2502,7 @@ renderMacros();
 (function(){
   const box = $("#keys"), mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
   const KEYS = [["J","Next ticket in the list"],["K","Previous ticket"],["R","Reply to the customer"],["N","Add an internal note"],
-    ["A","Assign to me"],["E","Resolve the ticket"],["?","Show or hide this list"],[mac ? "⌘ K" : "Ctrl K","Search or jump to anything"]];
+    ["A","Assign to me"],["E","Resolve the ticket"],["/","In a reply: search and insert a macro"],["Right-click","On highlighted text: search the knowledge base or your sites"],[MAC_ALT + " 1–9","Insert the macro you gave that key (Macro library)"],["?","Show or hide this list"],[mac ? "⌘ K" : "Ctrl K","Search or jump to anything"]];
   $("#keys-list").innerHTML = KEYS.map(([k, v]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(v)}</dd>`).join("");
   let back = null;
   const open = () => { back = document.activeElement; box.hidden = false; $("#keys-close").focus(); };
@@ -2397,6 +2534,91 @@ renderMacros();
     else if ((k === "r" || k === "n") && t && drafts[t.id]){ e.preventDefault(); drafts[t.id].mode = k === "r" ? "reply" : "note"; renderDetail(); $("#cmp")?.focus(); }
     else if (k === "a" && t){ e.preventDefault(); $("#detail [data-assign]")?.click(); }
     else if (k === "e" && t && !["resolved","closed"].includes(Desk.stateOf(t).status)){ e.preventDefault(); resolveCurrent(t); }
+  });
+})();
+
+/* ---------- highlight, right-click, search: the knowledge base or a site the agent set up ----------
+   Only for text that is highlighted outside a text box; with nothing highlighted the browser's own menu shows.
+   Sites are saved in this browser. Only http and https addresses with a {q} slot are accepted, and the address
+   is checked again when it is opened, so a tampered entry can never run a script. */
+const LOOKUP_DEFAULTS = [{name:"Google", url:"https://www.google.com/search?q={q}"}, {name:"Stripe", url:"https://dashboard.stripe.com/search?query={q}"}];
+const lookups = () => Array.isArray(Desk.data.lookups) ? Desk.data.lookups : LOOKUP_DEFAULTS;
+function lookupOk(url){
+  if (typeof url !== "string" || url.length > 300 || !url.includes("{q}")) return false;
+  try { return /^https?:$/.test(new URL(url.split("{q}").join("x")).protocol); } catch (e) { return false; }
+}
+(function(){
+  const menu = $("#ctx"), dlg = $("#lookups");
+  let text = "", back = null, rows = [];
+  const closeMenu = refocus => { if (menu.hidden) return; menu.hidden = true; if (refocus) back?.focus?.(); };
+  function openMenu(x, y){
+    const short = text.length > 28 ? text.slice(0, 27) + "…" : text;
+    menu.innerHTML = `<p class="ctx-h">“${esc(short)}”</p>
+      <button type="button" role="menuitem" data-ctx="kb">Search the knowledge base</button>
+      ${lookups().filter(l => lookupOk(l.url)).map((l, i) => `<button type="button" role="menuitem" data-ctx="go" data-i="${i}">Search in ${esc(l.name)} ↗</button>`).join("")}
+      <button type="button" role="menuitem" data-ctx="copy">Copy</button>
+      <button type="button" role="menuitem" class="ctx-set" data-ctx="set">Search sites…</button>`;
+    menu.hidden = false;
+    const w = menu.offsetWidth, h = menu.offsetHeight;
+    menu.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + "px"; menu.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + "px";
+    back = document.activeElement; menu.querySelector("button").focus({preventScroll:true});
+  }
+  document.addEventListener("contextmenu", e => {
+    if (e.shiftKey || e.target.closest?.("input, textarea, select, [contenteditable], #ctx, .kbar")) return;
+    const sel = getSelection(), picked = String(sel || "").replace(/\s+/g, " ").trim().slice(0, 200);
+    if (!picked || !sel.rangeCount || !$("#main").contains(sel.getRangeAt(0).commonAncestorContainer)) return;
+    e.preventDefault(); text = picked;
+    let x = e.clientX, y = e.clientY;
+    if (!x && !y){ const r = sel.getRangeAt(0).getBoundingClientRect(); x = r.left; y = r.bottom + 4; }   // opened from the keyboard
+    openMenu(x, y);
+  });
+  menu.addEventListener("click", e => {
+    const b = e.target.closest("[data-ctx]"); if (!b) return;
+    const what = b.dataset.ctx; closeMenu(false);
+    if (what === "kb"){ showTab("kb"); $("#kb-cat").value = ""; $("#kb-q").value = text; renderKB(); $("#kb-q").focus(); }
+    else if (what === "copy") navigator.clipboard?.writeText(text).then(() => toast("Copied to clipboard."), () => toast("Couldn't copy. Press Ctrl C instead."));
+    else if (what === "set") openSettings();
+    else { const l = lookups().filter(x => lookupOk(x.url))[+b.dataset.i]; if (l) window.open(l.url.split("{q}").join(encodeURIComponent(text)), "_blank", "noopener,noreferrer"); }
+  });
+  menu.addEventListener("keydown", e => {
+    const items = [...menu.querySelectorAll("button")], i = items.indexOf(document.activeElement);
+    if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); closeMenu(true); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus(); }
+    else if (e.key === "Tab"){ e.preventDefault(); closeMenu(true); }
+  });
+  document.addEventListener("pointerdown", e => { if (!menu.hidden && !menu.contains(e.target)) closeMenu(false); });
+  addEventListener("scroll", () => closeMenu(false), {passive:true}); addEventListener("resize", () => closeMenu(false));
+
+  // Settings: up to six sites, each a name and an address with {q} in it.
+  function drawRows(){
+    $("#lk-rows").innerHTML = rows.map((l, i) => `<div class="lk-row"><label>Name<input data-lk="name" data-i="${i}" maxlength="30" autocomplete="off" value="${esc(l.name)}"></label>
+      <label>Address<input data-lk="url" data-i="${i}" maxlength="300" autocomplete="off" inputmode="url" placeholder="https://example.com/search?q={q}" value="${esc(l.url)}"></label>
+      <button type="button" class="linkbtn" data-lk-del="${i}" aria-label="Remove ${esc(l.name || "this site")}">Remove</button></div>`).join("") || `<p class="note">No sites yet. The knowledge base search still works.</p>`;
+    $("#lk-add").hidden = rows.length >= 6;
+  }
+  let dlgBack = null;
+  function openSettings(){ dlgBack = back; rows = lookups().map(l => ({...l})); $("#lk-err").hidden = true; drawRows(); dlg.hidden = false; ($("#lk-rows input") || $("#lk-add")).focus(); }
+  const closeSettings = () => { dlg.hidden = true; dlgBack?.focus?.(); };
+  window.openLookupSettings = openSettings;
+  dlg.addEventListener("input", e => { const k = e.target.dataset.lk; if (k) rows[+e.target.dataset.i][k] = e.target.value; $("#lk-err").hidden = true; });
+  dlg.addEventListener("click", e => {
+    if (e.target === dlg || e.target.id === "lk-close") return closeSettings();
+    const del = e.target.closest("[data-lk-del]");
+    if (del){ rows.splice(+del.dataset.lkDel, 1); drawRows(); return ($("#lk-rows input") || $("#lk-add")).focus(); }
+    if (e.target.id === "lk-add"){ rows.push({name:"", url:""}); drawRows(); return [...document.querySelectorAll('#lk-rows [data-lk="name"]')].at(-1).focus(); }
+    if (e.target.id === "lk-reset"){ rows = LOOKUP_DEFAULTS.map(l => ({...l})); drawRows(); $("#lk-err").hidden = true; }
+  });
+  dlg.addEventListener("keydown", e => { if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); closeSettings(); } });
+  $("#lk-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const clean = rows.map(l => ({name: l.name.trim().slice(0, 30), url: l.url.trim()})).filter(l => l.name || l.url);
+    const bad = clean.findIndex(l => !l.name || !lookupOk(l.url)), err = $("#lk-err");
+    if (bad >= 0){
+      err.textContent = !clean[bad].name ? "Give every site a name." : `“${clean[bad].name}” needs an address that starts with https:// and has {q} where the highlighted text goes.`;
+      err.hidden = false; rows = clean; drawRows(); return document.querySelector(`#lk-rows [data-lk="${clean[bad].name ? "url" : "name"}"][data-i="${bad}"]`)?.focus();
+    }
+    Desk.update(m => { m.lookups = clean.slice(0, 6); });
+    closeSettings(); toast("Search sites saved.");
   });
 })();
 
@@ -2479,6 +2701,7 @@ if (!$("#reports").hidden) renderReports();
     for (const [id, name] of Object.entries(tabNames)) out.push({group:"Go to", kind:"tab", label:name, run:() => showTab(id)});
     const nxt = (() => { const keep = curSet; if (keep === "own") return null; return nextOpen(null); })();
     if (nxt) out.push({group:"Go to", kind:"next", label:`Next ticket to handle (${nxt})`, run:() => openTicket(curSet === "own" ? "sample" : curSet, nxt)});
+    out.push({group:"Go to", kind:"settings", label:"Search sites for highlighted text", run:() => window.openLookupSettings()});
     out.push({group:"Go to", kind:"email", label:"Simulate an incoming email", run:() => { openTicket("live", null); $("#sim-email")?.click(); }});
     for (const t of Desk.data.requests) out.push({group:"Tickets", kind:t.id, label:`${t.subject} · ${t.customer.name} (live)`, run:() => openTicket("live", t.id)});
     for (const [key, name] of [["sample","Sample"],["unseen","Unseen"]]) for (const t of D.sets[key].tickets)

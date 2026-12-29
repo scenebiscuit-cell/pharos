@@ -26,6 +26,7 @@ Pharos is a fictional project-management app for small teams. I built its suppor
 | **Reports** | First replies inside the SLA target, median first reply, customer satisfaction, questions solved by articles, and volume by category, team and priority | Live numbers come only from requests handled in that browser |
 | **Ticket triage** | Tags each ticket with category, priority, sentiment, and churn risk and picks the best macro, with rules or AI | Every result is scored against hand labels |
 | **Macro library** | 24 on-policy replies with tags, status actions, and internal notes; exports to CSV for any helpdesk | One consistent policy answer, whoever is on shift |
+| **Agent speed-ups** | Type `/` in a reply to search and insert any macro; give a macro its own key (Alt + 1 to 9) in the Macro library; highlight any text and right-click to search the knowledge base or a site you set up (Google and Stripe to start) | Fewer clicks per ticket, and lookups without copy and paste |
 
 ![Help chat with its search trace](screenshots/help-chat.png)
 
@@ -159,6 +160,8 @@ node tests/e2e_inbox.js        # a real email arriving on the agent desk, with a
 node tests/e2e_features.js     # views, shortcuts, routing, collision warnings, customer history, CSAT, Reports (same server)
 node tests/kb_shared.js        # the shared knowledge base helpers (no browser needed)
 node tests/e2e_kb.js           # knowledge base, content gaps, article drafting, linked incidents, phone layout (same server)
+node tests/e2e_shortcuts.js    # / macro picker, macro shortcut keys, right-click search, injected code is refused (same server)
+node tests/csp.js              # the security policy in each built page matches its script
 ```
 
 See **Results** above for the current numbers. To score an AI backend on the unseen set, add `--backend ollama` (or `anthropic`) to the second command.
@@ -265,6 +268,16 @@ worker/                  Cloudflare Worker for free live AI: worker.template.js 
 .github/workflows/        deploys the Worker when worker/ changes
 output/                  generated reports
 ```
+
+## Security
+
+Sized for what this is: static pages with no login, demo data kept in the visitor's own browser, and one small Worker for AI.
+
+- **Content security policy.** `build_demo.py` writes a policy into each page that lets only that page's own script run (allowed by its SHA-256 hash). An injected script tag, inline handler or `javascript:` link is refused by the browser, and network calls are limited to the Worker (plus the local Ollama address on the agent page). `tests/csp.js` and `tests/e2e_shortcuts.js` check it.
+- **Everything typed is shown as text.** Customer names, subjects, messages, article bodies, incident titles and search-site names are escaped before they reach the page; the Markdown helper escapes first.
+- **Search sites** accept only `http`/`https` addresses with a `{q}` slot, are re-checked when opened, and open without passing the page along (`noopener`, `noreferrer`).
+- **The Worker** answers only the site's own origin, caps daily use per visitor and overall, limits input length, and keeps its keys in Cloudflare secrets. The inbox key is sent in a header, compared by hash, and removed from the address bar after connecting.
+- **What a static site can't do:** GitHub Pages sends no security headers, so the pages can't forbid being framed by another site. Nothing on them takes payments or holds a login, so the risk is low; a real deployment would sit behind a host that sets `frame-ancestors` and HSTS.
 
 ## Known limits
 

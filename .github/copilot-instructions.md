@@ -13,6 +13,8 @@ A portfolio demo by Nick Lax (nlaxatx@gmail.com) for AI support-ops freelancing.
 - `shared/desk-store.js`: the request store both pages share via localStorage (key `pharos-desk-v1`); `build_demo.py` inlines it at `/*__DESK_STORE__*/`. The agent desk (Agent desk tab) is modeled on Jira Service Management.
 - `shared/kb.js`: knowledge base helpers both pages share (escape-first Markdown, search over published articles, usage counts, content gaps); inlined at `/*__KB_SHARED__*/`. The **Knowledge base** tab (`#kb`) browses the built-in articles and lets agents write new ones (stored in the same localStorage). Two search indexes on purpose: `search` (built-in only) feeds triage so `tests/parity.js` stays exact; `searchAll` (built-in + published) feeds chat, portal, sidebar and palette.
 - Incidents (`Desk.data.incidents`, each ticket's `state.incident`) group requests inside one queue; **Update all linked** replies to every linked ticket. The portal shows only "Linked to incident INC-n": never the title, drafts, gaps or other customers.
+- Agent speed-ups: `/` in the reply box opens a macro picker (`bindSlash`, `applyMacro`); each macro can have an Alt + 1–9 key (`Desk.data.macroKeys`); highlighting text and right-clicking searches the knowledge base or a configured site (`Desk.data.lookups`, only http/https with `{q}`).
+- Security: `build_demo.py` (`add_csp`) writes a Content-Security-Policy meta tag that allows the single inline script by hash. Keep **one** `<script>` per page, no inline `on…=` handlers, no `eval`, and escape every value that goes into `innerHTML`. A new outside host must be added to the policy in `add_csp`.
 - `specs/` holds design notes and build plans (`docs/` is only for help articles).
 - `worker/worker.template.js` → **generated** `worker/worker.js`: Cloudflare Worker (Llama 3.3 70B) with daily caps, origin lock, and a voice guard that cleans AI drafts
 - `DESIGN.md` is the design system (lapis + gold, papyrus page, IBM Plex, canvas wave masthead). Follow it.
@@ -25,6 +27,7 @@ A portfolio demo by Nick Lax (nlaxatx@gmail.com) for AI support-ops freelancing.
    - `node tests/worker_voice.mjs` — Worker draft cleanup
    - `python -m http.server 8000` then `node tests/e2e_desk.js` — portal → agent desk → portal loop (Playwright)
    - `node tests/kb_shared.js` and `node tests/e2e_kb.js` — knowledge base, content gaps, incidents, phone layout (same server)
+   - `node tests/e2e_shortcuts.js` and `node tests/csp.js` — `/` macro picker, macro shortcut keys, right-click search; the security policy in each built page
    - `python triage.py --eval` — sample set should stay at 100% category/priority. Report the unseen-set number (`--tickets data/holdout_tickets.json --labels data/holdout_labels.json --out output/holdout`); don't tune rules on the unseen tickets.
 4. For visual changes, screenshot the pages with Playwright (desktop + 390px phone, light + dark).
 
