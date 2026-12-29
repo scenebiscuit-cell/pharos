@@ -187,3 +187,7 @@ Centered 1360px container (920px for the portal) with 16px safe-area-aware gutte
 - **Don't** use gold for text on papyrus or white.
 - **Don't** put ticket, triage, or macro data on the public portal.
 - **Don't** invent real-world customers, metrics, or outcomes for the fictional demo.
+
+## Density (agent desk)
+
+The desk favors space over boxes. Inside a ticket the only outlined box is the reply textarea; the customer message is a tinted block, and sidebar sections (SLA, incident) use a 3px left bar instead of a card. In the queue only the priority is a pill: the category is a plain mono word, and only the chosen view filter is filled. The toolbar summary is one line of text with urgent and high counts colored. Desktop padding: ticket 30px/36px, queue rows 16px, sidebar gaps 22px. Phones keep their own tighter rules.

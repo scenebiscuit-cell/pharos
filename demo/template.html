@@ -709,6 +709,43 @@ section.view{gap:18px}
   .mac-detail .mac{padding:20px 16px 24px}
   .work .pane-h{padding-inline:16px}
 }
+
+/* ---------- a calmer desk: fewer boxes, quieter labels, more room (desktop; phones keep their own rules) ---------- */
+.view{scroll-margin-top:128px}
+.qsum{font-size:13.5px;color:var(--muted)}
+.qsum b{font-weight:700} .qsum .q-urgent{color:var(--fail)} .qsum .q-high{color:var(--warn)}
+/* view filters: only the chosen one is a pill; the others are plain words */
+.qviews{gap:2px 4px}
+.qviews button{border-color:transparent;background:none;padding:5px 9px}
+.qviews button:hover{border-color:transparent;background:var(--tint)}
+.qviews .count{opacity:.75}
+/* queue rows: the category is a word, not a second pill */
+.qitem .cat{background:none;padding:0;font-size:12px;color:var(--muted)}
+.qitem[aria-current="true"]{box-shadow:none}
+.qitem::before{width:4px}
+/* ticket: the message and the reply box lose their outlines; the textarea is the only box left */
+.cust-msg{border:0;padding:16px 18px;font-size:15px;line-height:1.6}
+.ev{padding:14px 18px} .ev.customer{border-color:transparent} .ev-h{margin-bottom:6px} .ev-b{font-size:15px;line-height:1.6}
+.composer-box{border:0;padding:0;background:none;gap:12px}
+.composer-box[data-mode="note"]{background:none}
+.composer-box[data-mode="note"] #cmp{background:var(--warn-soft)}
+#cmp{padding:14px 16px;font-size:15px;line-height:1.6}
+.macro-note{background:none;padding:2px 0 2px 12px;border-radius:0;border-left-width:3px}
+/* sidebar: sections separated by space and one rule, not boxes inside a box */
+.sla-box,.incident{border:0;border-left:3px solid var(--accent);border-radius:0;background:none;padding:2px 0 2px 12px}
+.sla-box{border-left-color:var(--info)}
+.sla-box.ok,.sla-box.met{border-left-color:var(--pass)} .sla-box.soon{border-left-color:var(--warn)} .sla-box.breached{border-left-color:var(--fail)}
+.cust{padding-bottom:16px}
+@media (min-width:921px){
+  .desk .tri-top{padding:14px 20px}
+  .desk .tri-grid{grid-template-columns:minmax(0,330px) minmax(0,1fr)}
+  .qprog{padding:18px 20px 14px;gap:10px}
+  .qitem{padding:16px 18px 16px 24px;gap:7px}
+  .desk .detail{padding:30px 36px 36px;gap:24px}
+  .issue-main{gap:22px}
+  .issue-side{gap:22px;padding:28px 22px}
+}
+@media (min-width:1101px){ .desk .issue{grid-template-columns:minmax(0,1fr) minmax(0,290px)} .desk .issue-main{padding-right:8px} }
 </style>
 
 <a class="skip" href="#main">Skip to the demo</a>
@@ -1871,8 +1908,9 @@ function renderQueue(){
   const s = setData();
   const rows = s.tickets.map(t=>({t, r:resultFor(t.id)})).sort((a,b)=>ORDER[a.r.priority]-ORDER[b.r.priority]);
   const sum = s.summary;
-  $("#qsum").innerHTML = PR.slice().reverse().map(p=>`<span class="pill p-${p}">${sum.by_priority[p]} ${p}</span>`).join("") +
-    `<span class="chip">${sum.ready_to_send} ready</span><span class="chip">${sum.needs_human} need a person</span>`;
+  // One quiet line: the two numbers that need attention stand out, the rest is plain text.
+  $("#qsum").innerHTML = [sum.by_priority.urgent ? `<b class="q-urgent">${sum.by_priority.urgent} urgent</b>` : "", sum.by_priority.high ? `<b class="q-high">${sum.by_priority.high} high</b>` : "",
+    `${sum.needs_human} need a person`, `${sum.ready_to_send} ready to send`].filter(Boolean).join('<span aria-hidden="true"> · </span>');
   const n = rows.length, k = rows.filter(x=>isHandled(x.t)).length;
   rows.sort((a,b) => isHandled(a.t) - isHandled(b.t));
   const shown = rows.filter(x => inView(curView, x.t));
