@@ -20,10 +20,13 @@ Pharos is a fictional project-management app for small teams. I built its suppor
 |---|---|---|
 | **Help-center chatbot ("the Keeper")** | Searches 12 help articles and answers from them, citing the source | Answers only when the docs clearly cover the question; otherwise hands off to a person instead of guessing |
 | **Customer help portal** | Customers ask the Keeper first; if it can't help, they raise a request, see suggested articles while they type, and follow replies under **My requests** | Warns visitors not to share passwords or payment details |
-| **Agent desk** | Requests from the portal and email land in a live queue with views (Mine, Unassigned, Waiting, Done). Each opens like a Jira issue: conversation, reply pre-drafted from the right macro, internal notes, status, assignee, an SLA clock, the routing team and the rules that sent it there, the customer's other requests, and help articles to share. A warning shows when a teammate is already replying, and keyboard shortcuts (J/K, R, N, A, E) move through the queue | Refunds, outages, and security reports are always flagged for a person; drafts are never auto-sent |
+| **Agent desk** | Requests from the portal and email land in a live queue with views (Mine, Unassigned, Waiting, Done). Each opens like a Jira issue: conversation, reply pre-drafted from the right macro, internal notes, status, assignee, an SLA clock, the routing team and the rules that sent it there, the customer's other requests, and help articles to share. The reply sits right under the conversation, and the triage fields fold away under **Triage details**. A warning shows when a teammate is already replying, and keyboard shortcuts (J/K, R, N, A, E) move through the queue | Refunds, outages, and security reports are always flagged for a person; drafts are never auto-sent |
+| **Knowledge base** | Every help article in one tab with how it is doing (views, shares, "this answered my question", helpful votes). Questions the Keeper couldn't answer collect as **content gaps**; an agent can write an article from a gap or from a solved ticket, and publishing puts it in the portal and the Keeper's search (the Confluence side of Jira Service Management) | Drafts never show to customers; text typed into an article is never treated as HTML; the editor reminds the agent to remove customer details |
+| **Linked incidents** | When several customers report the same problem, link their requests to one incident, see similar open requests, and send one update to all of them (each greeted by first name), or send and resolve the lot, with Undo | Customers see only that their request is linked to an incident number, never its title or the other customers |
 | **Reports** | First replies inside the SLA target, median first reply, customer satisfaction, questions solved by articles, and volume by category, team and priority | Live numbers come only from requests handled in that browser |
 | **Ticket triage** | Tags each ticket with category, priority, sentiment, and churn risk and picks the best macro, with rules or AI | Every result is scored against hand labels |
 | **Macro library** | 24 on-policy replies with tags, status actions, and internal notes; exports to CSV for any helpdesk | One consistent policy answer, whoever is on shift |
+| **Agent speed-ups** | Type `/` in a reply to search and insert any macro; give a macro its own key (Alt + 1 to 9) in the Macro library; highlight any text and right-click to search the knowledge base or a site you set up (Google and Stripe to start) | Fewer clicks per ticket, and lookups without copy and paste |
 
 ![Help chat with its search trace](screenshots/help-chat.png)
 
@@ -144,7 +147,7 @@ If a model returns bad JSON or times out, that ticket falls back to the rules en
 
 ## Measuring it
 
-Every ticket set has hand labels, so accuracy is scored rather than eyeballed.
+Every ticket set has hand labels, so each engine gets an accuracy score.
 
 ```bash
 python triage.py --eval                                                    # sample set
@@ -155,6 +158,10 @@ node tests/worker_email.mjs    # the Worker's real-email path: allowlist, readin
 python -m http.server 8000 & node tests/e2e_desk.js   # portal -> agent desk -> portal, end to end (needs Playwright)
 node tests/e2e_inbox.js        # a real email arriving on the agent desk, with a stand-in Worker (same server)
 node tests/e2e_features.js     # views, shortcuts, routing, collision warnings, customer history, CSAT, Reports (same server)
+node tests/kb_shared.js        # the shared knowledge base helpers (no browser needed)
+node tests/e2e_kb.js           # knowledge base, content gaps, article drafting, linked incidents, phone layout (same server)
+node tests/e2e_shortcuts.js    # / macro picker, macro shortcut keys, right-click search, injected code is refused (same server)
+node tests/csp.js              # the security policy in each built page matches its script
 ```
 
 See **Results** above for the current numbers. To score an AI backend on the unseen set, add `--backend ollama` (or `anthropic`) to the second command.
@@ -167,6 +174,12 @@ See **Results** above for the current numbers. To score an AI backend on the uns
 - **Agent desk** has four queues: **Live requests** (from the help portal and simulated email), the 20 **sample** and 36 **unseen** test tickets, and **Try your own** for any pasted ticket. Every ticket opens as an issue view with the conversation, reply and internal-note tabs, status, assignee, SLA, routing, the customer's other requests, and knowledge-base suggestions. Open the same ticket in two tabs to see the collision warning; a demo teammate, Sam, is mid-reply on one sample refund.
 - **Reports** shows how the desk is doing: SLA, satisfaction from portal ratings, deflection, and volume by category, team and priority.
 - **Macro library** is searchable and copyable.
+- **Knowledge base** lists the 12 built-in articles by category with their usage numbers, shows content gaps from the portal, and has an editor for new articles. Articles written here are saved in the browser, like requests; they join the help chat, the portal and the ticket sidebar once published. Triage keeps using only the built-in articles, so its accuracy numbers don't move.
+- **Incidents**: on any ticket, use **Create incident from this request** in the sidebar, link the others, then pick **Update all linked** above the reply box.
+
+![The Knowledge base tab with content gaps](screenshots/knowledge-base.png)
+
+![One update going to every request linked to an incident](screenshots/incident.png)
 - **AI mode**: on the live site, "AI answer" and "Draft with AI" use the Cloudflare Worker. With Ollama running locally and local AI switched on (see below), local-AI buttons appear too. Without either, the page runs on the offline engine, so it always works.
 
 To show AI-written drafts in the queue, run triage with a model, then rebuild:
@@ -243,8 +256,10 @@ support_ops/macros.py    macro selection, placeholder fill, exports
 support_ops/triage_engine.py  rules + LLM triage, prompt, scoring
 triage.py  chat.py  export_macros.py  build_demo.py
 demo/template.html → demo/index.html and index.html (the GitHub Pages home page)
-portal/template.html → portal/index.html (public help portal: Ask the Keeper, Contact support, My requests)
+portal/template.html → portal/index.html (public help portal: Ask the Keeper, Help articles, Contact support, My requests)
 shared/desk-store.js     the shared request store, inlined into both pages by build_demo.py
+shared/kb.js             shared knowledge base helpers (safe Markdown, article search, usage counts, content gaps)
+specs/                   design notes and build plans for larger changes
 DESIGN.md, PRODUCT.md     design system and product notes
 assets/                   favicon and home-screen icons (lighthouse)
 screenshots/              images used in this README; card.png is the link-preview card
@@ -254,9 +269,20 @@ worker/                  Cloudflare Worker for free live AI: worker.template.js 
 output/                  generated reports
 ```
 
+## Security
+
+Sized for what this is: static pages with no login, demo data kept in the visitor's own browser, and one small Worker for AI.
+
+- **Content security policy.** `build_demo.py` writes a policy into each page that lets only that page's own script run (allowed by its SHA-256 hash). An injected script tag, inline handler or `javascript:` link is refused by the browser, and network calls are limited to the Worker (plus the local Ollama address on the agent page). `tests/csp.js` and `tests/e2e_shortcuts.js` check it.
+- **Everything typed is shown as text.** Customer names, subjects, messages, article bodies, incident titles and search-site names are escaped before they reach the page; the Markdown helper escapes first.
+- **Search sites** accept only `http`/`https` addresses with a `{q}` slot, are re-checked when opened, and open without passing the page along (`noopener`, `noreferrer`).
+- **The Worker** answers only the site's own origin, caps daily use per visitor and overall, limits input length, and keeps its keys in Cloudflare secrets. The inbox key is sent in a header, compared by hash, and removed from the address bar after connecting.
+- **What a static site can't do:** GitHub Pages sends no security headers, so the pages can't forbid being framed by another site. Nothing on them takes payments or holds a login, so the risk is low; a real deployment would sit behind a host that sets `frame-ancestors` and HSTS.
+
 ## Known limits
 
 - Search is keyword-based (BM25 with synonyms), not embeddings. It's fast and free and works well for a help center this size; a client with hundreds of articles may want embeddings.
 - The chatbot's handoff thresholds were tuned on a handful of questions. Re-check them against real customer questions.
 - Drafts are for an agent to review, never to auto-send. The design keeps refunds, identity checks, and security reports with people.
+- Articles written in the Knowledge base tab, content gaps and incidents live in the visitor's browser, like requests. A real deployment would store them in the helpdesk (for example Confluence and Jira Service Management).
 - Pharos, its customers, and all domains (`*.example`) are fictional.

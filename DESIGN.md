@@ -114,7 +114,7 @@ Night-sea navy page (#0a0f1c) and panels (#111829), warm parchment text (#ebe6d9
 - **Section** (700, clamp 28–36px) with a muted subtitle and a one-paragraph description under it, sitting on the page.
 - **Pane title** (700, 21px) over a 1px rule inside the workspace.
 - **Body** (400, 15px, 1.5).
-- **Label** (500–600, 11–11.5px mono, tracked uppercase): eyebrows, speaker labels, metadata.
+- **Label** (500–600, 11–11.5px mono, tracked uppercase; 12px on phones, where nothing is smaller than 12px): eyebrows, speaker labels, metadata.
 
 ## Layout
 
@@ -151,6 +151,10 @@ Centered 1360px container (920px for the portal) with 16px safe-area-aware gutte
 
 - **Agent desk issue view:** two columns. Main: header (key · channel · plan), a conversation timeline (customer messages on tint, agent replies with a 4px lapis edge, internal notes on warn-soft with a dashed border, system events as small mono lines), the verdict stamp, the macro note, then the composer with **Reply to customer** / **Add internal note** tabs. Sidebar on tint: status select, assignee, SLA box (left edge green/amber/red), request details, labels, knowledge base with "Share with customer". Stacks below 1100px.
 - **Desk additions (help desk conventions):** view chips (All · Mine · Unassigned · Waiting · Done, lapis when on) in the sticky queue header; a collision banner above the timeline (info when someone is viewing, warn when someone is replying) and a matching warn tag on the queue row; a customer card at the top of the sidebar with their other requests; a **Routed to** box (4px lapis edge) listing the rules that fired; a customer-rating badge (Great = pass, Okay = info, Not good = fail). **Send and resolve** sits beside Send reply. Shortcuts (J/K, R, N, A, E, ?) are listed in a dialog and hidden on touch screens.
+- **Ticket order (Dec 2026):** header, incident banner, collision banner, a one-line verdict banner (small flat stamp, 5px left edge), conversation, composer, summary, "Grounded in" with article titles. The macro note is one warn-edged line inside the composer. Sidebar order: customer; status, assignee, SLA; incident; knowledge base; routing; rating; then a closed **Triage details** disclosure with the triage fields in two columns.
+- **Slim masthead:** on the agent demo, choosing a tab (or loading with a tab in the address) shrinks the masthead to one line (lighthouse, name, eyebrow) and stops the wave animation; clicking the product name restores it. A fresh load with no tab shows the full masthead. The portal masthead never shrinks.
+- **Incidents:** a sidebar box with a 4px lapis edge (id in mono, title in display type, Open/Resolved lozenge, linked and similar requests as plain rows), a lapis-soft banner at the top of the ticket, a mono `INC-n` chip on queue rows, and a third composer tab **Update all linked (n)**.
+- **Knowledge base tab:** reuses the Macro library layout: list on the left (content gaps on warn-soft at the top, then articles by category; articles written here carry a "Written here" or "Draft" tag), the article or editor on the right with a mono usage line. Article bodies render headings, lists, tables, bold, italic and code only.
 - **Reports tab:** a source switch (Your desk · Demo tickets), KPI tiles (tint, 3px lapis top rule, two per row on phones), then single-color lapis bar charts by category, team and priority with a hover tooltip and a table view. No bar for a zero count.
 - **Portal rating:** resolved requests ask "How did we do?" with an optional note and three pill buttons; the answer is confirmed in place.
 - **Status lozenges:** small mono caps. Waiting for support = info, In progress = lapis, Waiting for customer = warn, Resolved/Closed = pass.
@@ -165,10 +169,10 @@ Centered 1360px container (920px for the portal) with 16px safe-area-aware gutte
 
 - Header stats sit in a 3-column row; the tagline drops to 15px. On phones the eyebrow shortens to "AI help desk demo" and Pause waves becomes just a gold ❚❚ / ▶ icon (36px tap area) at the right end of that line; the label stays as its accessible name.
 - Sticky nav: tabs scroll sideways with a fade hint; the Ctrl K palette is hidden (keyboard feature) and "Portal ↗" stays visible.
-- Agent desk: the queue switcher is a 2x2 grid; tapping a ticket scrolls to it, with "Back to the queue".
+- Agent desk: the queue switcher is a 2x2 grid. Under 920px the queue is a plain list with no scroll box of its own; tapping a ticket shows the ticket alone, and "Back to the queue" returns to the row.
 - Suggested questions scroll sideways in one row so the conversation stays in view.
 - Tap targets are at least 40px tall on touch or narrow screens; inputs are 16px so iOS doesn't zoom on focus.
-- Portal nav uses short labels (Ask · Contact · My requests) in three equal segments.
+- Portal nav uses short labels (Ask · Articles · Contact · Requests) in four equal segments. Suggested questions start inside the empty conversation and move below it once the chat has content.
 
 ## Do's and Don'ts
 
@@ -183,3 +187,7 @@ Centered 1360px container (920px for the portal) with 16px safe-area-aware gutte
 - **Don't** use gold for text on papyrus or white.
 - **Don't** put ticket, triage, or macro data on the public portal.
 - **Don't** invent real-world customers, metrics, or outcomes for the fictional demo.
+
+## Density (agent desk)
+
+The desk favors space over boxes. Inside a ticket the only outlined box is the reply textarea; the customer message is a tinted block, and sidebar sections (SLA, incident) use a 3px left bar instead of a card. In the queue only the priority is a pill: the category is a plain mono word, and only the chosen view filter is filled. The toolbar summary is one line of text with urgent and high counts colored. Desktop padding: ticket 30px/36px, queue rows 16px, sidebar gaps 22px. Phones keep their own tighter rules.

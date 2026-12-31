@@ -169,6 +169,24 @@ FORM: One single-column help conversation in the same visual system as the agent
     .sugbox details { background: var(--sheet); border: 1px solid var(--rule); border-radius: var(--r); padding: 8px 10px; }
     .sugbox summary { cursor: pointer; font-weight: 600; color: var(--accent); }
     .sugbox .passage { white-space: pre-wrap; margin-top: 8px; font-size: 14px; }
+    .art-group { margin: 16px 0 4px; font: 600 11.5px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+    .art-group:first-child { margin-top: 0; }
+    .art { display: block; padding: 11px 4px; border-bottom: 1px solid var(--rule); text-decoration: none; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+    .art:hover { color: var(--accent); }
+    .art-body { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--rule); max-width: 70ch; overflow-wrap: anywhere; }
+    .art-body h4 { margin: 1.1em 0 .35em; font: 700 19px/1.25 var(--display); }
+    .art-body h4:first-child { margin-top: 0; }
+    .art-body p { margin: 0 0 .7em; }
+    .art-body ul, .art-body ol { margin: .2em 0 .8em; padding-left: 1.3em; }
+    .art-body li { margin: .2em 0; }
+    .art-body .tbl { overflow-x: auto; margin: .3em 0 .8em; }
+    .art-body table { border-collapse: collapse; font-size: 14px; }
+    .art-body th, .art-body td { border-bottom: 1px solid var(--rule); padding: 7px 14px 7px 0; text-align: left; }
+    .art-body code { font: 500 .88em var(--mono); background: var(--tint); border: 1px solid var(--rule); border-radius: 4px; padding: 0 4px; overflow-wrap: anywhere; }
+    .helpful { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-top: 18px; padding: 14px 16px; border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: var(--r); background: var(--tint); }
+    .helpful button { min-height: 44px; min-width: 64px; padding: 8px 16px; border: 1.5px solid var(--rule); border-radius: var(--r); background: var(--sheet); color: var(--ink); font-weight: 700; cursor: pointer; }
+    .helpful button:hover { border-color: var(--accent); }
+    .messages .suggestions { padding: 0; border: 0; background: none; }
     .linkish { background: none; border: 0; padding: 0; color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
     .lozenge { font: 600 10.5px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; padding: 4px 7px; border-radius: 4px; background: #e5edf2; color: #3f5664; white-space: nowrap; }
     .lozenge[data-s="progress"] { background: var(--accent-soft); color: var(--accent); }
@@ -201,7 +219,7 @@ FORM: One single-column help conversation in the same visual system as the agent
     @media (max-width: 640px) {
       .two { grid-template-columns: 1fr; }
       /* nav: three equal segments that always fit */
-      .pnav { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .pnav { width: 100%; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .pnav a { text-align: center; padding: 10px 4px; min-height: 44px; display: grid; place-items: center; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(13px, 3.6vw, 15px); }
       .pnav .long { display: none; } .pnav .short { display: inline; }
       /* masthead: keep the lighthouse at the top, links on their own row */
@@ -267,8 +285,9 @@ FORM: One single-column help conversation in the same visual system as the agent
   <main class="wrap">
     <nav class="pnav" aria-label="Help center">
       <a href="#ask" data-view="ask"><span class="long">Ask the Keeper</span><span class="short">Ask</span></a>
+      <a href="#articles" data-view="articles"><span class="long">Help articles</span><span class="short">Articles</span></a>
       <a href="#new" data-view="new"><span class="long">Contact support</span><span class="short">Contact</span></a>
-      <a href="#requests" data-view="requests">My requests <span class="count" id="req-count" hidden></span></a>
+      <a href="#requests" data-view="requests"><span class="long">My requests</span><span class="short">Requests</span> <span class="count" id="req-count" hidden></span></a>
     </nav>
 
     <div id="view-ask">
@@ -321,6 +340,12 @@ FORM: One single-column help conversation in the same visual system as the agent
       <div id="req-done" class="card" hidden></div>
     </section>
 
+    <section id="view-articles" class="pview" aria-labelledby="art-title" hidden>
+      <div class="welcome"><h2 id="art-title">Help articles</h2><p>Everything the Keeper answers from, by topic.</p></div>
+      <div id="art-list" class="card"></div>
+      <div id="art-detail" hidden></div>
+    </section>
+
     <section id="view-requests" class="pview" aria-labelledby="req-title" hidden>
       <div class="welcome"><h2 id="req-title">My requests</h2><p>Every request you've raised, its status, and the conversation with our team.</p></div>
       <div id="req-list" class="card"></div>
@@ -329,14 +354,14 @@ FORM: One single-column help conversation in the same visual system as the agent
 
     <section class="how" aria-labelledby="how-title">
       <h2 id="how-title">How it works</h2>
-      <p class="how-intro">The Keeper is designed to point you toward the help content that supports each answer.</p>
+      <p class="how-intro">The Keeper answers from the help articles and shows you which one it used.</p>
       <ol class="steps">
         <li>
           <h3>Ask in your own words</h3>
           <p>Your question is matched against the Pharos help-center articles.</p>
         </li>
         <li>
-          <h3>Get a grounded answer</h3>
+          <h3>Get an answer from the articles</h3>
           <p>When an article covers it, the AI uses the matching passages and shows its source.</p>
         </li>
         <li>
@@ -419,6 +444,15 @@ FORM: One single-column help conversation in the same visual system as the agent
       return results.sort((a, b) => b.score - a.score).slice(0, limit);
     }
 
+    // Built-in articles plus the ones published from the agent desk in this browser.
+    let allIndex = null, allStamp = "";
+    function searchAll(query, limit = 3) {
+      const stamp = kbStamp();
+      if (!stamp) return search(query, limit);
+      if (stamp !== allStamp) { allIndex = kbIndex([...D.kb.chunks, ...kbPublished().flatMap(kbChunks)], tokenize); allStamp = stamp; }
+      return allIndex(query, limit);
+    }
+
     // Help articles and AI answers use **bold** and `code`; render those safely (no HTML from the text).
     function setRich(el, text) {
       el.textContent = "";
@@ -465,12 +499,10 @@ FORM: One single-column help conversation in the same visual system as the agent
       const passage = document.createElement("div");
       setRich(passage, chunk.text);
       copy.append(heading, passage);
-      if (chunk.url) {
-        const link = document.createElement("a");
-        link.href = chunk.url; link.target = "_blank"; link.rel = "noopener";
-        link.textContent = "Read the full article";
-        copy.append(link);
-      }
+      const link = document.createElement("a");
+      link.href = `#article/${chunk.slug}`;
+      link.textContent = "Read the full article";
+      copy.append(link);
       details.append(summary, copy);
       message.append(details);
     }
@@ -493,7 +525,9 @@ FORM: One single-column help conversation in the same visual system as the agent
         CH.find(chunk => chunk.slug === "contact-support");
     }
 
-    function addHandoff() {
+    function addHandoff(question) {
+      // A question the articles couldn't answer is a content gap for the support team to write up.
+      if (question) kbGap(question, "portal");
       const message = addMessage(
         "assistant",
         "I couldn’t find a reliable answer in the help articles, so I won’t guess. A person on our support team can help.",
@@ -565,15 +599,17 @@ FORM: One single-column help conversation in the same visual system as the agent
     async function ask(rawQuestion) {
       const question = rawQuestion.trim();
       if (!question || busy) return;
+      // The suggested questions start inside the empty conversation; once it has content they sit below it.
+      if (suggestions.parentElement === $("#messages")) $("#messages").after(suggestions);
       $("#question").value = "";
       addMessage("user", question);
       const followUp = previousQuestion && FOLLOW.test(question) && tokenize(question).length <= 3;
       const query = followUp ? `${previousQuestion} ${question}` : question;
       if (!followUp) previousQuestion = question;
 
-      const hits = search(query, 3);
+      const hits = searchAll(query, 3);
       if (!hits.length || !confident(hits[0].score, hits[0].coverage)) {
-        addHandoff();
+        addHandoff(question);
         return;
       }
 
@@ -594,7 +630,7 @@ FORM: One single-column help conversation in the same visual system as the agent
         const answer = await workerRequest(input);
         if (answer.toUpperCase().startsWith("HANDOFF")) {
           message.remove();
-          addHandoff();
+          addHandoff(question);
           return;
         }
         const citedTitle = answer.match(/(?:^|\n)Source:\s*(.+)\s*$/i)?.[1]?.trim();
@@ -634,8 +670,10 @@ FORM: One single-column help conversation in the same visual system as the agent
       ask($("#question").value);
     });
     addMessage("assistant", "Hello! I can help you find answers in the Pharos help center. What would you like to know?");
+    $("#messages").append(suggestions);
 
     /*__DESK_STORE__*/
+    /*__KB_SHARED__*/
 
     /* ---------- help-center requests: Contact support + My requests ---------- */
     let pendingSubject = "";
@@ -645,11 +683,13 @@ FORM: One single-column help conversation in the same visual system as the agent
 
     function showView(name) {
       const [view, id] = name.split("/");
-      const v = ["ask", "new", "requests", "request"].includes(view) ? view : "ask";
+      const v = ["ask", "new", "requests", "request", "articles", "article"].includes(view) ? view : "ask";
       $("#view-ask").hidden = v !== "ask";
       $("#view-new").hidden = v !== "new";
       $("#view-requests").hidden = !(v === "requests" || v === "request");
-      document.querySelectorAll(".pnav a").forEach(a => a.setAttribute("aria-current", a.dataset.view === (v === "request" ? "requests" : v) ? "page" : "false"));
+      $("#view-articles").hidden = !(v === "articles" || v === "article");
+      document.querySelectorAll(".pnav a").forEach(a => a.setAttribute("aria-current", a.dataset.view === (v === "request" ? "requests" : v === "article" ? "articles" : v) ? "page" : "false"));
+      if (v === "articles" || v === "article") renderArticles(v === "article" ? id : null, true);
       if (v === "new") openForm();
       if (v === "requests" || v === "request") renderRequests(v === "request" ? id : null);
       updateCount();
@@ -681,14 +721,15 @@ FORM: One single-column help conversation in the same visual system as the agent
           box.innerHTML = `<h3>Please send this request</h3><p>This sounds like a security concern, so a person on our team will review it as a priority. While you wait: reset your password, click <b>Sign out everywhere</b> under Profile &gt; Security, and turn on two-factor authentication.</p>`;
           return;
         }
-        const hits = q.length < 8 ? [] : search(q, 3).filter(h => confident(h.score, h.coverage) || h.score >= TH.min_score * 1.4);
+        const hits = q.length < 8 ? [] : searchAll(q, 3).filter(h => confident(h.score, h.coverage) || h.score >= TH.min_score * 1.4);
         if (!hits.length) { box.hidden = true; return; }
         box.hidden = false;
         box.innerHTML = `<h3>These articles might answer it</h3>` + hits.map((h, i) => `<details><summary>${escH(h.chunk.title)} — ${escH(h.chunk.heading)}</summary>
-          <div class="passage" data-i="${i}"></div>${h.chunk.url ? `<a href="${escH(h.chunk.url)}" target="_blank" rel="noopener">Read the full article</a> · ` : ""}<button type="button" class="linkish" data-solved>This answered my question</button></details>`).join("");
+          <div class="passage" data-i="${i}"></div><a href="#article/${escH(h.chunk.slug)}">Read the full article</a> · <button type="button" class="linkish" data-solved="${escH(h.chunk.slug)}">This answered my question</button></details>`).join("");
         hits.forEach((h, i) => setRich(box.querySelector(`.passage[data-i="${i}"]`), h.chunk.text));
         box.querySelectorAll("[data-solved]").forEach(b => b.addEventListener("click", () => {
           Desk.update(m => { m.deflected = (m.deflected || 0) + 1; });
+          kbBump(b.dataset.solved, "solved");
           $("#req-form").reset(); box.hidden = true; $("#req-form").hidden = true;
           const done = $("#req-done"); done.hidden = false;
           done.innerHTML = `<h3 style="margin:0 0 6px">Glad that helped!</h3><p style="margin:0">No request needed. <a href="#ask">Ask the Keeper</a> anytime.</p>`;
@@ -780,12 +821,52 @@ FORM: One single-column help conversation in the same visual system as the agent
         renderRequests(openId); updateCount();
       });
     }
+    /* Help articles: the built-in ones plus any the support team has published. Drafts never show here. */
+    const allArticles = () => [...D.kb.list, ...kbPublished()];
+    const voted = new Set();
+    function renderArticles(openSlug, opened) {
+      $("#art-list").hidden = !!openSlug;
+      $("#art-detail").hidden = !openSlug;
+      if (!openSlug) {
+        const cats = [...new Set([...D.kb.list.map(a => a.category), "Other"])], list = allArticles();
+        $("#art-list").innerHTML = cats.map(c => { const rows = list.filter(a => (cats.includes(a.category) ? a.category : "Other") === c);
+          return rows.length ? `<h3 class="art-group">${escH(c)}</h3>` + rows.map(a => `<a class="art" href="#article/${escH(a.slug)}">${escH(a.title)}</a>`).join("") : ""; }).join("");
+        return;
+      }
+      const a = allArticles().find(x => x.slug === openSlug);
+      if (!a) {
+        $("#art-detail").innerHTML = `<div class="card"><h3 style="margin:0 0 6px;font:700 22px/1.2 var(--display)">This article isn't available</h3>
+          <p style="margin:0">It may have been moved or removed. <a href="#articles">See all help articles</a> or <a href="#ask">ask the Keeper</a>.</p></div>`;
+        return;
+      }
+      if (opened) kbBump(a.slug, "views");
+      const sections = a.body === undefined ? CH.filter(c => c.slug === a.slug) : kbChunks(a);
+      $("#art-detail").innerHTML = `<div class="card">
+        <a href="#articles" class="dark-note">← All articles</a>
+        <h3 style="margin:8px 0 0;font:700 clamp(22px, 3vw, 28px)/1.15 var(--display);overflow-wrap:anywhere">${escH(a.title)}</h3>
+        ${(a.category || "Other") === a.title ? "" : `<p class="dark-note" style="margin:4px 0 0">${escH(a.category || "Other")}</p>`}
+        <div class="art-body">${sections.map(c => `${c.heading === "Overview" ? "" : `<h4>${escH(c.heading)}</h4>`}${kbMd(c.text)}`).join("")}</div>
+        <div class="helpful" role="group" aria-label="Was this helpful?" tabindex="-1">${voted.has(a.slug) ? `<span role="status">Thanks for telling us.</span>`
+          : `<b id="helpful-q">Was this helpful?</b><button type="button" data-helpful="yes">Yes</button><button type="button" data-helpful="no">No</button>`}</div>
+      </div>`;
+      $("#art-detail").querySelectorAll("[data-helpful]").forEach(b => b.addEventListener("click", () => {
+        const yes = b.dataset.helpful === "yes";
+        voted.add(a.slug); kbBump(a.slug, yes ? "helpful" : "unhelpful");
+        const box = $("#art-detail .helpful");
+        box.innerHTML = yes ? `<span role="status">Glad it helped. Thanks for telling us.</span>`
+          : `<span role="status">Thanks for telling us. A person can help: <a href="#new">contact support</a>.</span>`;
+        box.focus({preventScroll:true});
+      }));
+    }
+
     // The agent desk (another tab) writes replies to the same store; show them as they arrive.
     addEventListener("storage", e => {
       if (e.key !== DESK_KEY) return;
       Desk.reload(); updateCount();
       const h = location.hash.slice(1);
       if ((h === "requests" || h.startsWith("request/")) && document.activeElement?.id !== "rr-text") showView(h);
+      if (h === "articles") renderArticles(null);
+      else if (h.startsWith("article/") && !voted.has(h.slice(8))) renderArticles(h.slice(8));
     });
     addEventListener("hashchange", () => { showView(location.hash.slice(1) || "ask"); scrollTo({ top: 0 }); });
     showView(location.hash.slice(1) || "ask");

@@ -115,6 +115,19 @@ a.bandbtn{text-decoration:none;display:inline-flex;align-items:center}
 .stat b i{font-style:normal;font-size:.5em;color:var(--band-soft);font-weight:600;margin-left:2px}
 .stat span{display:block;font-size:13px;color:var(--band-soft);margin-top:4px;max-width:190px}
 
+/* Slim masthead: once a tab is chosen the header shrinks to one line, so the tool is on screen without scrolling.
+   Clicking the product name brings the full header back. */
+#band-home{font:inherit;color:inherit;letter-spacing:inherit;background:none;border:0;padding:0;margin:0;text-align:left;cursor:default}
+.band.slim #band-home{cursor:pointer}
+.band.slim #band-home:hover{color:var(--band-hi)}
+.band.slim .band-in{padding-block:9px;gap:6px 24px;align-items:center}
+.band.slim .band-copy{display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:4px 20px;flex:1 1 auto}
+.band.slim .band-title{margin-top:0;align-items:center;gap:9px}
+.band.slim h1{font-size:22px}
+.band.slim .lighthouse{width:18px;filter:none}
+.band.slim .band-copy>p,.band.slim .band-meta,.band.slim .stats,.band.slim .sea,.band.slim .eb-sep,.band.slim .seabtn{display:none}
+@media (max-width:640px){ .band.slim .eyebrow{display:none} }
+
 /* ---------- frosted sticky nav ---------- */
 .secnav{position:sticky;top:0;z-index:20;background:color-mix(in srgb, var(--paper) 78%, transparent);border-bottom:1px solid var(--rule);
   -webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px)}
@@ -487,11 +500,15 @@ details.data .evalt{padding:0 14px 12px}
 
 /* ---------- phones and touch: responsive best practices ---------- */
 .portal-link{text-decoration:none;padding:6px 12px}
-.portal-link .lbl-s{display:none}
+.kbar-open .lbl-s{display:none}
 @media (max-width:640px){ .portal-link .lbl-s{display:inline} }
+/* six tabs: between phone and wide desktop the nav tools shorten so no tab is cut off */
+@media (min-width:641px) and (max-width:1240px){ .kbar-open .lbl,#themeLbl{display:none} .kbar-open .lbl-s{display:inline} .themebtn{padding:6px 10px} .tabs button{padding:8px 11px} }
+/* tablets: the tab row scrolls sideways, so fade its edge to show there is more */
+@media (min-width:641px) and (max-width:919px){ .tabs{-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-right:22px} }
 .back-q{display:none}
 .view-cust{font-size:13px}
-@media (max-width:860px){ .back-q{display:inline-block} #detail{scroll-margin-top:72px} #queue{scroll-margin-top:72px} }
+
 @media (max-width:640px){
   /* compact header: stats in one row instead of three stacked cards */
   .band-in{padding-block:22px 26px;gap:18px}
@@ -527,6 +544,7 @@ details.data .evalt{padding:0 14px 12px}
   .kb-item a,.note a{display:inline-block;padding:6px 0}
   .mac-card .linkbtn,.qempty a{padding:10px 0}
   .ctabs button{min-height:44px}
+  .ctabs{overflow-x:auto;scrollbar-width:none} .ctabs button{white-space:nowrap;flex:none}
   .tabs button{min-height:40px}
 }
 /* ---------- layout v2: each tool is one workspace ----------
@@ -569,7 +587,7 @@ section.view{gap:18px}
 .mac-row[aria-current="true"]{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
 .mac-row:focus-visible{outline-offset:-3px}
 .mac-row .mono{color:var(--accent);font-weight:600}
-.mac-row .t{font-weight:600;font-size:14px;line-height:1.3}
+.mac-row .t{font-weight:600;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
 .mac-row .row{grid-column:2;display:flex;gap:6px;flex-wrap:wrap}
 .mac-detail{min-width:0;scroll-margin-top:72px}
 .mac-detail .mac{padding:26px 28px 30px;gap:14px;border-radius:0}
@@ -578,6 +596,73 @@ section.view{gap:18px}
 .mac-detail .mac-h .mono{font-size:13px}
 .mac-detail pre{font-size:14.5px;padding:16px 18px;max-width:76ch}
 .mac-detail .internal{max-width:76ch}
+/* knowledge base: gaps and articles | the chosen article, or the editor */
+.kbt .mac-top .btn{flex:none;min-height:42px}
+.kbt-row{grid-template-columns:minmax(0,1fr)}
+.kbt-row .row{grid-column:1}
+.kbt-row .row:empty{display:none}
+.kbt-group{display:flex;align-items:center;gap:8px;padding:12px 16px 6px;font:600 11.5px/1.2 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kbt-group .count{background:var(--warn-soft);color:var(--warn);border-radius:999px;padding:2px 7px;letter-spacing:0}
+.kbt-hint{margin:0;padding:0 16px 6px;font-size:13px}
+.kbt-gap{display:grid;gap:3px;padding:10px 16px;border-bottom:1px solid var(--rule);background:var(--warn-soft)}
+.kbt-gap .t{font-weight:600;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.kbt-gap .acts{display:flex;gap:16px;flex-wrap:wrap}
+.kbt-art,.kbt-edit{display:grid;gap:14px;padding:26px 28px 30px;align-content:start;min-width:0}
+.kbt-art h3,.kbt-edit h3{font-size:clamp(21px, 2.2vw, 26px);line-height:1.15}
+.kbt-art .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.kbt-stats{margin:0;font:500 12.5px/1.4 var(--f-mono);color:var(--muted)}
+.kbt-body{max-width:76ch;font-size:15px;border-top:1px solid var(--rule);padding-top:14px;overflow-wrap:anywhere}
+.kbt-body h4{font:700 18px/1.25 var(--f-display);margin:1.1em 0 .35em}
+.kbt-body h4:first-child{margin-top:0}
+.kbt-body th,.kbt-body td{white-space:normal}
+.kbt-acts{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--rule);padding-top:14px}
+.kbt-acts a.btn{text-decoration:none;color:var(--ink)}
+.kbt-edit label{font-size:13.5px;font-weight:700;display:grid;gap:6px;max-width:76ch}
+.kbt-edit input,.kbt-edit select,.kbt-edit textarea{width:100%;background:var(--tint);border:1px solid var(--rule);border-radius:var(--r);padding:9px 12px;min-height:42px;font-weight:400}
+.kbt-edit textarea{resize:vertical;line-height:1.5;font-size:14.5px}
+.kbt-edit input:focus,.kbt-edit select:focus,.kbt-edit textarea:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+.kbt-edit .internal{max-width:76ch;margin:0}
+.kbt-err{margin:0;color:var(--fail);font-weight:600;font-size:14px}
+@media (max-width:920px){ .kbt.mac-work{grid-template-columns:minmax(0,1fr)} .kbt .mac-side{position:static;max-height:none;border-right:0;border-bottom:2px solid var(--ink)} .kbt-art,.kbt-edit{padding:18px 16px 22px} }
+/* ticket: a one-line verdict, the macro note inside the composer, incidents, and grouped details */
+.verdict{grid-template-columns:auto minmax(0,1fr);gap:6px 14px;padding:8px 12px;border-top-width:1px;border-left-width:5px}
+.verdict .stamp{font-size:13px;letter-spacing:.1em;padding:5px 9px 4px;border-radius:4px;transform:none;box-shadow:none;animation:none}
+.vtext{display:flex;flex-wrap:wrap;gap:1px 10px;align-items:baseline}
+.vtext h3{font-size:15.5px}
+.vtext p{margin:0;font-size:13.5px}
+.vtext .eyebrow{order:3;flex-basis:100%}
+.macro-note{margin:0;border-left:4px solid var(--warn);padding:5px 10px;font-size:13.5px;color:var(--muted);background:var(--tint);border-radius:0 var(--r) var(--r) 0}
+.macro-note .eyebrow{margin-right:6px}
+.inc-banner{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;border:1px solid var(--accent);border-left-width:5px;border-radius:var(--r);background:var(--accent-soft);padding:8px 12px;font-size:14px}
+.inc-chip{font:600 12px/1 var(--f-mono);padding:4px 7px;border-radius:4px;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.incident{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--rule);border-left:4px solid var(--accent);border-radius:var(--r);background:var(--sheet);min-width:0}
+.incident>b{font-family:var(--f-display);font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+.incident input,.incident select{width:100%;min-width:0;background:var(--tint);border:1.5px solid var(--rule);border-radius:var(--r);padding:7px 9px;min-height:40px}
+.inc-acts{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.inc-sim{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:baseline;font-size:13px;line-height:1.4;padding:3px 0}
+.inc-sim .mono{color:var(--muted);font-size:12px}
+.triage-details{border-top:1px solid var(--rule);padding-top:10px}
+.triage-details summary{cursor:pointer;font-weight:700;font-size:14px;min-height:28px}
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px;padding-top:10px}
+.tgrid .wide{grid-column:1 / -1}
+/* phones: the queue is a plain list, and a ticket opens as its own view */
+@media (max-width:920px){
+  .back-q{display:inline-block} #detail,#queue{scroll-margin-top:72px}
+  .desk .queue{position:static;max-height:none;overflow:visible;border-right:0}
+  .desk.ticket-open .queue{display:none}
+  .desk:not(.ticket-open):not(.both) #detail{display:none}
+}
+@media (pointer:coarse), (max-width:640px){
+  .qviews button{min-height:40px;padding-inline:12px}
+  .kb-item a,.note.grounded a{padding:10px 0}
+  .hist-item{padding:10px 0}
+  .triage-details summary{min-height:40px;display:flex;align-items:center}
+}
+@media (max-width:640px){
+  /* nothing smaller than 12px on a phone */
+  .mono{font-size:max(12px,.86em)} kbd,.engine,#set-seg .count{font-size:12px}
+  .eyebrow,.pill,.flag,.watch,.lozenge,.tag,.chip,.fiction,.qviews .count,.hist-item .mono,.inc-sim .mono,.mac-count,.kbt-group,.md th,.md code,.notes code,.kbar-group,.kbar-item .k,.field .eyebrow,.presence .tag,.ev .tag{font-size:12px}
+}
 /* how it works: a connected run of steps, then plain columns; cards only where something is hands-on or measured */
 .flow{gap:22px 0;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 0 4px}
 .step,.step:hover{background:none;border:0;border-radius:0;box-shadow:none;transform:none;padding:42px 18px 0 0}
@@ -588,11 +673,11 @@ section.view{gap:18px}
 .step b{padding-right:0;font-size:18px;line-height:1.2}
 .step span{font-size:13.5px}
 .step.human::before{background:var(--band-hi);color:#1d1f2a}
-.notes.trio{grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
+.notes.trio{grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
 .notes.trio>div,.notes>div.plain{background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;padding:0}
 .notes.trio>div::before,.notes>div.plain::before{display:none}
-.notes.trio>div{padding-right:28px}
-.notes.trio>div+div{padding-left:28px;border-left:1px solid var(--rule)}
+.notes.trio>div{padding-right:22px}
+.notes.trio>div+div{padding-left:22px;border-left:1px solid var(--rule)}
 .notes.trio>div:last-child{padding-right:0}
 .notes.trio h3,.notes>div.plain h3{font-size:21px;color:var(--ink)}
 .notes.pair-a{grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px;align-items:start}
@@ -607,7 +692,7 @@ section.view{gap:18px}
   .chat-grid.work>.pane+.pane{border-left:0;border-top:1px solid var(--rule)}
   .chat-grid.work .chat{height:min(580px, 76svh)}
   .desk .tri-grid{grid-template-columns:minmax(0,1fr)}
-  .desk .queue{position:static;max-height:360px;border-right:0;border-bottom:2px solid var(--ink)}
+  .desk .queue{position:static;max-height:none;overflow:visible;border-right:0;border-bottom:2px solid var(--ink)}
   .mac-work{grid-template-columns:minmax(0,1fr)}
   .mac-side{position:static;max-height:none;border-right:0;border-bottom:2px solid var(--ink)}
   .mac-list{max-height:320px}
@@ -624,6 +709,70 @@ section.view{gap:18px}
   .mac-detail .mac{padding:20px 16px 24px}
   .work .pane-h{padding-inline:16px}
 }
+
+/* ---------- a calmer desk: fewer boxes, quieter labels, more room (desktop; phones keep their own rules) ---------- */
+.view{scroll-margin-top:128px}
+.qsum{font-size:13.5px;color:var(--muted)}
+.qsum b{font-weight:700} .qsum .q-urgent{color:var(--fail)} .qsum .q-high{color:var(--warn)}
+/* view filters: only the chosen one is a pill; the others are plain words */
+.qviews{gap:2px 4px}
+.qviews button{border-color:transparent;background:none;padding:5px 9px}
+.qviews button:hover{border-color:transparent;background:var(--tint)}
+.qviews .count{opacity:.75}
+/* queue rows: the category is a word, not a second pill */
+.qitem .cat{background:none;padding:0;font-size:12px;color:var(--muted)}
+.qitem[aria-current="true"]{box-shadow:none}
+.qitem::before{width:4px}
+/* ticket: the message and the reply box lose their outlines; the textarea is the only box left */
+.cust-msg{border:0;padding:16px 18px;font-size:15px;line-height:1.6}
+.ev{padding:14px 18px} .ev.customer{border-color:transparent} .ev-h{margin-bottom:6px} .ev-b{font-size:15px;line-height:1.6}
+.composer-box{border:0;padding:0;background:none;gap:12px}
+.composer-box[data-mode="note"]{background:none}
+.composer-box[data-mode="note"] #cmp{background:var(--warn-soft)}
+#cmp{padding:14px 16px;font-size:15px;line-height:1.6}
+.macro-note{background:none;padding:2px 0 2px 12px;border-radius:0;border-left-width:3px}
+/* sidebar: sections separated by space and one rule, not boxes inside a box */
+.sla-box,.incident{border:0;border-left:3px solid var(--accent);border-radius:0;background:none;padding:2px 0 2px 12px}
+.sla-box{border-left-color:var(--info)}
+.sla-box.ok,.sla-box.met{border-left-color:var(--pass)} .sla-box.soon{border-left-color:var(--warn)} .sla-box.breached{border-left-color:var(--fail)}
+.cust{padding-bottom:16px}
+@media (min-width:921px){
+  .desk .tri-top{padding:14px 20px}
+  .desk .tri-grid{grid-template-columns:minmax(0,330px) minmax(0,1fr)}
+  .qprog{padding:18px 20px 14px;gap:10px}
+  .qitem{padding:16px 18px 16px 24px;gap:7px}
+  .desk .detail{padding:30px 36px 36px;gap:24px}
+  .issue-main{gap:22px}
+  .issue-side{gap:22px;padding:28px 22px}
+}
+@media (min-width:1101px){ .desk .issue{grid-template-columns:minmax(0,1fr) minmax(0,290px)} .desk .issue-main{padding-right:8px} }
+
+/* ---------- right-click search menu and its settings ---------- */
+.ctx{position:fixed;z-index:60;min-width:220px;max-width:min(320px,calc(100vw - 16px));background:var(--sheet);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);padding:6px;display:grid}
+.ctx-h{margin:0;padding:6px 10px 8px;font-size:12.5px;color:var(--muted);border-bottom:1px solid var(--rule);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ctx button{border:0;background:none;text-align:left;padding:9px 10px;border-radius:6px;cursor:pointer;font-size:14px;min-height:38px}
+.ctx button:hover,.ctx button:focus-visible{background:var(--accent-soft);outline:none}
+.ctx .ctx-set{border-top:1px solid var(--rule);border-radius:0 0 6px 6px;color:var(--muted)}
+.lk-panel{width:min(620px,100%);display:grid;gap:12px}
+.lk-panel .keys-h{margin-bottom:0}
+.lk-panel p{margin:0}
+.lk-row{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:10px;align-items:end;margin-bottom:10px}
+.lk-row label{display:grid;gap:4px;font-size:13px;font-weight:600}
+.lk-row input{width:100%;min-width:0;min-height:40px;border:1px solid var(--rule);border-radius:var(--r);background:var(--tint);padding:7px 10px;font-weight:400}
+.lk-row .linkbtn{min-height:40px}
+@media (max-width:560px){ .lk-row{grid-template-columns:minmax(0,1fr)} .lk-row .linkbtn{justify-self:start} }
+/* ---------- macro picker in the reply box, and the shortcut key setting ---------- */
+.slash-anchor{position:relative;height:0;margin-top:-12px}
+.slash{position:fixed;z-index:30;background:var(--sheet);border:1px solid var(--rule);border-radius:10px;box-shadow:var(--shadow);padding:6px}
+.slash .kbar-item{min-height:40px}
+.slash kbd,.mac-row kbd{flex:none}
+.slash-foot{margin:4px 0 0;padding:7px 12px 3px;border-top:1px solid var(--rule);font-size:12px;color:var(--muted)}
+.ctabs .slash-hint{margin-left:auto;align-self:center;font-size:12.5px;color:var(--muted);white-space:nowrap}
+@media (max-width:640px){ .ctabs .slash-hint{display:none} }
+.mac-key{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px}
+.mac-key label{font-weight:700}
+.mac-key select{min-height:40px;border:1px solid var(--rule);border-radius:var(--r);background:var(--tint);padding:6px 10px}
+.mac-key .note{flex:1 1 240px}
 </style>
 
 <a class="skip" href="#main">Skip to the demo</a>
@@ -636,7 +785,7 @@ section.view{gap:18px}
         <span><span class="eb-long">Support operations · </span>AI help desk demo</span>
         <span class="eb-sep" aria-hidden="true">·</span><button class="seabtn" id="seaToggle" type="button" aria-pressed="false" hidden>Pause waves</button>
       </div>
-      <div class="band-title"><svg class="lighthouse" id="lamp" data-ox=".5" data-oy=".22" viewBox="20 6 48 86" aria-hidden="true"><g fill="#f6eedf" stroke="#f6eedf" stroke-width="6.5" stroke-linejoin="round"><path d="M37.5 19.5 A6.5 6.5 0 0 1 50.5 19.5 Z"/><circle cx="44" cy="10.6" r="1.7"/><rect x="38" y="19.5" width="12" height="11.5" rx="1"/><rect x="32.5" y="31" width="23" height="4.5" rx="1.5"/><path d="M36 35.5 L52 35.5 L57 79 L31 79 Z"/><rect x="26.5" y="79" width="35" height="8" rx="2.5"/></g><g stroke="#0c1f4a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M44 13 V11.5" fill="none" stroke-width="2.2"/><circle cx="44" cy="10.6" r="1.7" fill="#0c1f4a"/><path d="M37.5 19.5 A6.5 6.5 0 0 1 50.5 19.5 Z" fill="#0c1f4a"/><rect x="38" y="19.5" width="12" height="11.5" rx="1" fill="#ffe9a3"/><path d="M44 19.5 V31" fill="none" stroke-width="1.8"/><path d="M36 35.5 L52 35.5 L57 79 L31 79 Z" fill="#f6eedf"/><path d="M34.75 46 L53.25 46 L53.99 52.5 L34.01 52.5 Z" fill="#ebc874"/><path d="M32.93 62 L55.07 62 L55.81 68.5 L32.19 68.5 Z" fill="#ebc874"/><rect x="42.4" y="39.5" width="3.2" height="4.8" rx="1.6" fill="#0c1f4a" stroke="none"/><path d="M41 79 V74 A3 3 0 0 1 47 74 V79 Z" fill="#0c1f4a" stroke="none"/><rect x="32.5" y="31" width="23" height="4.5" rx="1.5" fill="#0c1f4a"/><rect x="26.5" y="79" width="35" height="8" rx="2.5" fill="#ebc874"/><path d="M31.5 83 H37 M41 83 H47 M51 83 H56.5" fill="none" stroke-width="1.8"/></g></svg><h1>Pharos Support Desk</h1></div>
+      <div class="band-title"><svg class="lighthouse" id="lamp" data-ox=".5" data-oy=".22" viewBox="20 6 48 86" aria-hidden="true"><g fill="#f6eedf" stroke="#f6eedf" stroke-width="6.5" stroke-linejoin="round"><path d="M37.5 19.5 A6.5 6.5 0 0 1 50.5 19.5 Z"/><circle cx="44" cy="10.6" r="1.7"/><rect x="38" y="19.5" width="12" height="11.5" rx="1"/><rect x="32.5" y="31" width="23" height="4.5" rx="1.5"/><path d="M36 35.5 L52 35.5 L57 79 L31 79 Z"/><rect x="26.5" y="79" width="35" height="8" rx="2.5"/></g><g stroke="#0c1f4a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M44 13 V11.5" fill="none" stroke-width="2.2"/><circle cx="44" cy="10.6" r="1.7" fill="#0c1f4a"/><path d="M37.5 19.5 A6.5 6.5 0 0 1 50.5 19.5 Z" fill="#0c1f4a"/><rect x="38" y="19.5" width="12" height="11.5" rx="1" fill="#ffe9a3"/><path d="M44 19.5 V31" fill="none" stroke-width="1.8"/><path d="M36 35.5 L52 35.5 L57 79 L31 79 Z" fill="#f6eedf"/><path d="M34.75 46 L53.25 46 L53.99 52.5 L34.01 52.5 Z" fill="#ebc874"/><path d="M32.93 62 L55.07 62 L55.81 68.5 L32.19 68.5 Z" fill="#ebc874"/><rect x="42.4" y="39.5" width="3.2" height="4.8" rx="1.6" fill="#0c1f4a" stroke="none"/><path d="M41 79 V74 A3 3 0 0 1 47 74 V79 Z" fill="#0c1f4a" stroke="none"/><rect x="32.5" y="31" width="23" height="4.5" rx="1.5" fill="#0c1f4a"/><rect x="26.5" y="79" width="35" height="8" rx="2.5" fill="#ebc874"/><path d="M31.5 83 H37 M41 83 H47 M51 83 H56.5" fill="none" stroke-width="1.8"/></g></svg><h1><button type="button" id="band-home" tabindex="-1">Pharos Support Desk</button></h1></div>
       <p><b>A light for every question.</b> Named for the Pharos, the lighthouse of ancient Alexandria. AI support ops for a small project-management software company: a help chat that answers only from the docs, ticket triage that drafts on-policy replies, and a macro library.</p>
       <div class="band-meta">
         <span>Created by <b>Nick Lax</b></span>
@@ -657,11 +806,12 @@ section.view{gap:18px}
       <button role="tab" id="tab-triage" aria-controls="triage" aria-selected="false">Agent desk</button>
       <button role="tab" id="tab-reports" aria-controls="reports" aria-selected="false">Reports</button>
       <button role="tab" id="tab-macros" aria-controls="macros" aria-selected="false">Macro library</button>
+      <button role="tab" id="tab-kb" aria-controls="kb" aria-selected="false">Knowledge base</button>
       <button role="tab" id="tab-how" aria-controls="how" aria-selected="false">How it works</button>
     </div>
     <div class="navtools">
       <a class="kbar-open portal-link" href="portal/" target="_blank" rel="noopener" aria-label="Open the customer help portal in a new tab"><span class="lbl">Help portal</span><span class="lbl-s">Portal</span> ↗</a>
-      <button type="button" class="kbar-open" id="kbar-open"><span class="lbl">Search or jump to…</span> <kbd id="kbar-key">Ctrl K</kbd></button>
+      <button type="button" class="kbar-open" id="kbar-open"><span class="lbl">Search or jump to…</span><span class="lbl-s">Search</span> <kbd id="kbar-key">Ctrl K</kbd></button>
       <button type="button" class="themebtn" id="themebtn" aria-label="Color theme: system"><span aria-hidden="true">◐</span><span id="themeLbl">System</span></button>
     </div>
   </div>
@@ -704,7 +854,7 @@ section.view{gap:18px}
 
   <!-- TRIAGE -->
   <section class="view" id="triage" role="tabpanel" aria-labelledby="tab-triage" hidden>
-    <div class="sec-head"><h2>Agent desk <span>Triage, reply, resolve</span></h2><p>Requests from the help portal and email land in <b>Live requests</b>. Every ticket gets a category, priority, sentiment, churn-risk flag, a routing team, the best macro, an SLA clock, and a draft reply grounded in the docs. Filter the queue by view, see the customer's other requests, and get a warning when a teammate is already replying. Refunds, outages, and security reports are flagged for a person before anything is sent.</p></div>
+    <div class="sec-head"><h2>Agent desk <span>Triage, reply, resolve</span></h2><p>Every request arrives triaged, with a reply drafted from the help articles. Refunds, outages and security reports wait for a person.</p></div>
     <div class="desk work">
     <div class="tri-top">
       <div class="seg" id="set-seg">
@@ -735,7 +885,7 @@ section.view{gap:18px}
   </section>
 
   <section class="view" id="macros" role="tabpanel" aria-labelledby="tab-macros" hidden>
-    <div class="sec-head"><h2>Macro library <span>24 on-policy replies</span></h2><p>Each macro sets tags, priority, and status and carries an internal note for the agent. Highlighted fields are filled in per ticket. Exports to CSV for most helpdesks.</p></div>
+    <div class="sec-head"><h2>Macro library <span>24 on-policy replies</span></h2><p>Each macro sets tags, priority, and status and carries an internal note for the agent. Highlighted fields are filled in per ticket. Give a macro a shortcut key here, or type / in any reply to search them. Exports to CSV for most helpdesks.</p></div>
     <div class="mac-work work">
       <div class="mac-side">
         <div class="mac-top">
@@ -749,14 +899,30 @@ section.view{gap:18px}
     </div>
   </section>
 
+  <!-- KNOWLEDGE BASE -->
+  <section class="view" id="kb" role="tabpanel" aria-labelledby="tab-kb" hidden>
+    <div class="sec-head"><h2>Knowledge base <span>Help articles</span></h2><p>The articles the Keeper answers from. See which ones customers use, write new ones from tickets, and track the questions nothing answers yet.</p></div>
+    <div class="mac-work work kbt">
+      <div class="mac-side">
+        <div class="mac-top">
+          <input id="kb-q" placeholder="Search articles (refund, Slack, 2FA…)" aria-label="Search articles">
+          <select id="kb-cat" aria-label="Filter by category"><option value="">All categories</option></select>
+          <button class="btn" type="button" id="kb-new">New article</button>
+        </div>
+        <div class="mac-list" id="kb-list"></div>
+      </div>
+      <div class="mac-detail" id="kb-view"></div>
+    </div>
+  </section>
+
   <!-- HOW -->
   <section class="view" id="how" role="tabpanel" aria-labelledby="tab-how" hidden>
-    <div class="sec-head"><h2>How it works <span>Method</span></h2><p>The same pieces work for any small software company or local business with a help center and an inbox. Swap in their docs and past tickets, and the system adapts.</p></div>
+    <div class="sec-head"><h2>How it works <span>Method</span></h2><p>The same pieces work for any small software company or local business with a help center and an inbox. Swap in their docs and past tickets and it works the same way.</p></div>
     <div class="flow">
       <div class="step"><span class="eyebrow">In</span><b>Request arrives</b><span>Help-portal form, email, or chat. Articles are suggested first, so some never become tickets</span></div>
       <div class="step"><span class="eyebrow">Search</span><b>Find the right docs</b><span>Ranks every help-center section by relevance</span></div>
       <div class="step"><span class="eyebrow">Classify</span><b>Tag and prioritize</b><span>Category, urgency, sentiment, churn risk</span></div>
-      <div class="step"><span class="eyebrow">Draft</span><b>Pick a macro, write the reply</b><span>Grounded in policy, no invented answers</span></div>
+      <div class="step"><span class="eyebrow">Draft</span><b>Pick a macro, write the reply</b><span>Written from the policy and the help articles</span></div>
       <div class="step human"><span class="eyebrow">Review</span><b>Agent approves</b><span>Refunds, identity checks, and escalations stay with people</span></div>
       <div class="step"><span class="eyebrow">Out</span><b>Customer sees the reply</b><span>In My requests on the help portal. Internal notes stay internal</span></div>
     </div>
@@ -767,11 +933,15 @@ section.view{gap:18px}
       </div>
       <div>
         <h3>Agent desk</h3>
-        <p>Sorts the inbox by what matters: outages and security first, then teams that are blocked or losing money, then how-to questions. Churn risk is flagged so the right person can step in early. Each ticket opens like a Jira Service Management issue, with the reply already drafted.</p>
+        <p>Sorts the inbox by urgency: outages and security first, then teams that are blocked or losing money, then how-to questions. Churn risk is flagged so the right person can step in early. Each ticket opens like a Jira Service Management issue, with the reply already drafted. When one problem hits several customers, link their requests to an incident and update them all at once.</p>
       </div>
       <div>
         <h3>Macro library</h3>
         <p>Consistent, on-policy replies the whole team can use, exportable as CSV for most helpdesks. The triage step picks the right macro and fills in the specifics.</p>
+      </div>
+      <div>
+        <h3>Knowledge base</h3>
+        <p>Shows which articles are doing the work and which questions have no article yet. A solved ticket becomes a new article in a couple of clicks, so the next customer finds the answer without writing in.</p>
       </div>
     </div>
     <div class="notes pair-a">
@@ -803,8 +973,8 @@ section.view{gap:18px}
         </ul>
       </div>
       <div>
-        <h3>Measured, not guessed</h3>
-        <p>Every ticket set has hand-checked labels, so accuracy is scored rather than eyeballed. The rules engine was written alongside the sample tickets, so its score there is a ceiling. The unseen set shows how each engine holds up on new phrasing. Both engines first missed two suspicious-login reports, so a security safety net now runs in front of them: keyword rules 83%, a local AI model (Qwen 2.5 14B) 89%.</p>
+        <h3>Measured on labeled tickets</h3>
+        <p>Every ticket set has hand-checked labels, so each engine gets an accuracy score. The rules engine was written alongside the sample tickets, so its score there is a ceiling. The unseen set shows how each engine holds up on new phrasing. Both engines first missed two suspicious-login reports, so a security safety net now runs in front of them: keyword rules 83%, a local AI model (Qwen 2.5 14B) 89%.</p>
         <div class="acc" id="acc-chart" aria-hidden="true"></div>
         <details class="data"><summary>Table view</summary><div class="evalt"><table id="eval-table"></table></div></details>
       </div>
@@ -828,6 +998,17 @@ section.view{gap:18px}
     <dl class="keys-list" id="keys-list"></dl>
     <p class="note">On the Agent desk, when you're not typing in a box.</p>
   </div>
+</div>
+<div class="ctx" id="ctx" role="menu" aria-label="Search the highlighted text" hidden></div>
+<div class="kbar keys" id="lookups" hidden role="dialog" aria-modal="true" aria-labelledby="lookups-h">
+  <form class="kbar-panel keys-panel lk-panel" id="lk-form" novalidate>
+    <div class="keys-h"><h2 id="lookups-h">Search sites</h2><button type="button" class="linkbtn" id="lk-close">Close</button></div>
+    <p class="note">Highlight any text on the desk and right-click it to search the knowledge base or one of these sites. Put <code>{q}</code> in the address where the highlighted text should go.</p>
+    <div id="lk-rows"></div>
+    <p class="kbt-err" id="lk-err" role="alert" hidden></p>
+    <div class="kbt-acts"><button class="btn primary" type="submit">Save</button><button class="btn" type="button" id="lk-add">Add a site</button><button class="linkbtn" type="button" id="lk-reset">Use the defaults</button></div>
+    <p class="note">The highlighted text is sent to the site you choose, so keep customer details out of public search engines.</p>
+  </form>
 </div>
 <div id="toast-root" aria-live="polite"></div>
 
@@ -903,6 +1084,92 @@ async function copyText(text, btn){
   catch { const ta=document.createElement("textarea"); ta.value=text; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy"); done();}catch{} ta.remove(); }
 }
 const MACROS = Object.fromEntries(D.macros.map(m=>[m.id,m]));
+
+/* ---------- macros while writing: type / in a reply to search them, or press a key set in the Macro library ----------
+   An untouched draft is replaced by the macro. If the agent has already written something, only the macro's middle
+   (no greeting or sign-off) goes in at the cursor. Either way one Undo puts the text back. */
+var slash = null, slashPlace = null;   // the open picker: {start, end, q, items, i}, and how to reposition it
+addEventListener("scroll", () => slashPlace?.(), {passive:true}); addEventListener("resize", () => slashPlace?.());
+const MAC_ALT = (() => { try { return /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? "Option" : "Alt"; } catch (e) { return "Alt"; } })();
+const macKeys = () => Desk.data.macroKeys || {};
+function macroText(m, t, mode){
+  const first = mode === "all" ? "{first name}" : t.customer?.anonymous ? "there" : (t.customer?.name || "there").trim().split(" ")[0] || "there";
+  return fill(m.body, {customer_first_name: first, agent_name: D.agent})[0].replace(/\[\[fill in: ([^\]]+)\]\]/g, "[$1]");
+}
+function slashFind(q, r){
+  const keys = macKeys(), words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  const hay = m => `${m.id} ${m.title} ${m.category.replace(/_/g, " ")} ${m.actions.tags.join(" ")}`.toLowerCase();
+  const rank = m => q && keys[m.id] === q ? 0 : !q && keys[m.id] ? 1 : m.id === r?.macro_id ? 2 : q && m.title.toLowerCase().split(/\W+/).some(w => w.startsWith(words[0])) ? 3 : 4;
+  return D.macros.filter(m => m.body && (keys[m.id] === q || words.every(w => hay(m).includes(w))))
+    .map((m, i) => [rank(m), !q && keys[m.id] ? +keys[m.id] : i, m]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 6).map(x => x[2]);
+}
+function applyMacro(m, d, t, r, tok){
+  const ta = $("#cmp"); if (!ta || !m?.body || d.mode === "note") return;
+  const prev = ta.value, base = tok ? prev.slice(0, tok.start) + prev.slice(tok.end) : prev;
+  const flat = v => v.replace(/\s+/g, " ").trim(), text = macroText(m, t, d.mode), mode = d.mode, was = {text: base, macro: d.macro};
+  const whole = !flat(base) || flat(base) === flat(mode === "all" ? ALL_TEMPLATE : draftText(r));
+  let next = text, caret = text.length;
+  if (!whole){
+    const typing = tok || document.activeElement === ta, sign = base.lastIndexOf("\n\nBest,");
+    const at = tok ? tok.start : typing ? ta.selectionStart : sign >= 0 ? sign : base.length, part = (typing ? "" : "\n\n") + stripLetter(text);
+    next = base.slice(0, at) + part + base.slice(at); caret = at + part.length;
+  }
+  d[mode] = next; if (whole && mode === "reply") d.macro = m.id;
+  slash = null; renderDetail(); setTyping(true);
+  const box = $("#cmp"); if (box){ box.focus(); box.setSelectionRange(caret, caret); }
+  toast(`${m.id} ${whole ? "replaced the draft" : "added to your reply"}.`, {label:"Undo", run: () => {
+    const dd = drafts[t.id]; if (!dd) return; dd[mode] = was.text; dd.macro = was.macro;
+    if (curId === t.id){ renderDetail(); $("#cmp")?.focus(); } }});
+}
+function bindSlash(ta, d, t, r){
+  slash = null;
+  const anchor = document.createElement("div"); anchor.className = "slash-anchor";
+  anchor.innerHTML = '<div class="slash" id="slash" role="listbox" aria-label="Macros" hidden></div>';
+  ta.after(anchor); ta.setAttribute("aria-controls", "slash");
+  const list = anchor.firstChild;
+  const close = () => { slash = null; list.hidden = true; ta.removeAttribute("aria-activedescendant"); };
+  const draw = () => {
+    const keys = macKeys();
+    list.innerHTML = slash.items.map((m, i) => `<button type="button" role="option" class="kbar-item" id="sl-${i}" data-sl="${m.id}" aria-selected="${i === slash.i}"><span class="k">${m.id}</span><span class="t">${esc(m.title)}</span>${keys[m.id] ? `<kbd>${MAC_ALT} ${esc(keys[m.id])}</kbd>` : ""}</button>`).join("")
+      + `<p class="slash-foot">↑ ↓ to choose · Enter to insert · Esc to close</p>`;
+    list.hidden = false; ta.setAttribute("aria-activedescendant", "sl-" + slash.i); place();
+  };
+  // Fixed to the window so the panel's edge can't cut it off: below the reply box when there is room, else above it.
+  const place = () => {
+    if (!slash || list.hidden) return;
+    const r = ta.getBoundingClientRect(), h = list.offsetHeight, below = r.bottom + 6 + h <= innerHeight - 8;
+    list.style.left = Math.max(8, r.left) + "px"; list.style.width = Math.min(480, r.width, innerWidth - 16) + "px";
+    list.style.top = (below ? r.bottom + 6 : Math.max(8, r.top - h - 6)) + "px";
+  };
+  slashPlace = place;
+  const sync = () => {
+    const pos = ta.selectionStart, hit = ta.value.slice(0, pos).match(/(^|\s)\/([^\n\/]{0,24})$/);
+    const q = hit ? hit[2].trim() : "", items = hit ? slashFind(q, r) : [];
+    if (!items.length) return close();
+    slash = {start: pos - hit[2].length - 1, end: pos, q, items, i: slash && slash.q === q ? Math.min(slash.i, items.length - 1) : 0};
+    draw();
+  };
+  ta.addEventListener("input", sync);
+  ta.addEventListener("keydown", e => {
+    if (!slash) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); slash.i = (slash.i + (e.key === "ArrowDown" ? 1 : -1) + slash.items.length) % slash.items.length; draw(); }
+    else if (e.key === "Enter" || e.key === "Tab"){ e.preventDefault(); applyMacro(slash.items[slash.i], d, t, r, slash); }
+    else if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); close(); }
+  });
+  ta.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== ta && list.isConnected) close(); }, 150));
+  list.addEventListener("mousedown", e => e.preventDefault());   // keep the caret in the reply while clicking
+  list.addEventListener("click", e => { const b = e.target.closest("[data-sl]"); if (b && slash) applyMacro(MACROS[b.dataset.sl], d, t, r, slash); });
+}
+document.addEventListener("keydown", e => {
+  if (!e.altKey || e.ctrlKey || e.metaKey || !/^Digit[1-9]$/.test(e.code || "")) return;
+  if ($("#triage").hidden || curSet === "own" || !curId || !$("#kbar").hidden) return;
+  const keys = macKeys(), id = Object.keys(keys).find(k => keys[k] === e.code.slice(5));
+  const t = id && setData().tickets.find(x => x.id === curId), d = t && drafts[t.id];
+  if (!d || !$("#cmp")) return;
+  e.preventDefault();
+  if (d.mode === "note"){ d.mode = "reply"; renderDetail(); }
+  applyMacro(MACROS[id], d, t, resultFor(t.id), null);
+});
 const TX = D.taxonomy;
 const catLabel = c => c.replace(/_/g," ");
 const capFirst = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
@@ -1126,7 +1393,8 @@ $("#copy-email").addEventListener("click", e => copyText("nlaxatx@gmail.com", e.
     }
   }
   function loop(now){ if (!running) return; draw((now - t0)/1000); raf = requestAnimationFrame(loop); }
-  function update(){ const go = !still && !paused && !scrolling && visible && !document.hidden; if (go && !running){ running = true; raf = requestAnimationFrame(loop); } else if (!go && running){ running = false; cancelAnimationFrame(raf); } }
+  addEventListener("bandchange", () => update());
+  function update(){ const go = !still && !paused && !scrolling && visible && !document.hidden && !band.classList.contains("slim"); if (go && !running){ running = true; raf = requestAnimationFrame(loop); } else if (!go && running){ running = false; cancelAnimationFrame(raf); } }
   new ResizeObserver(size).observe(band);
   if ("IntersectionObserver" in window) new IntersectionObserver(e => { visible = e[0].isIntersecting; update(); }).observe(band);
   document.addEventListener("visibilitychange", update);
@@ -1161,15 +1429,32 @@ $("#copy-email").addEventListener("click", e => copyText("nlaxatx@gmail.com", e.
 })();
 
 /* ---------- tabs ---------- */
-const TABS = ["chat","triage","reports","macros","how"];
+const TABS = ["chat","triage","reports","macros","kb","how"];
+const bandEl = document.querySelector(".band");
+function setSlim(v){
+  if (bandEl.classList.contains("slim") === v) return;
+  const before = bandEl.offsetHeight, home = $("#band-home");
+  bandEl.classList.toggle("slim", v);
+  home.tabIndex = v ? 0 : -1;
+  if (v) home.setAttribute("aria-label", "Pharos Support Desk. Show the full header"); else home.removeAttribute("aria-label");
+  // Keep what the visitor was looking at in place when the header above it changes height.
+  if (!v) window.scrollTo(0, 0);
+  else if (window.scrollY > 0) window.scrollTo(0, Math.max(0, window.scrollY - (before - bandEl.offsetHeight)));
+  window.dispatchEvent(new Event("bandchange"));
+}
+$("#band-home").addEventListener("click", () => setSlim(false));
 function showTab(id, setHash = true){
+  if (setHash) setSlim(true);
   TABS.forEach(t => { $("#"+t).hidden = t!==id; $("#tab-"+t).setAttribute("aria-selected", t===id); });
+  /* keep the chosen tab in sight when the tab row scrolls sideways (phones, tablets) */
+  try { const row = $(".tabs"), tb = $("#tab-"+id); if (row && tb && row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, tb.offsetLeft - row.offsetLeft - (row.clientWidth - tb.offsetWidth) / 2); } catch (e) {}
   if (setHash) try { history.replaceState(null,"","#"+id); } catch {}
   window.onTabShown?.(id);
 }
 TABS.forEach(t => $("#tab-"+t).addEventListener("click", ()=>showTab(t)));
 /* Don't write #chat on first load: a fragment in the URL at load end makes the browser jump past the masthead. */
 showTab(TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "chat", false);
+if (TABS.includes(location.hash.slice(1))) setSlim(true);
 addEventListener("hashchange", () => { const h = location.hash.slice(1); if (TABS.includes(h)) showTab(h); });
 
 /* ---------- help chat ---------- */
@@ -1201,6 +1486,8 @@ function renderTrace(q, hits, decision){
 function handoffMsg(reason, q){
   const txt = reason==="person" ? "Sure. I've passed this conversation to our support team, and they'll reply by email."
     : "I'm not certain about that one, so I've passed your question to our support team rather than guess.";
+  // A question the articles couldn't answer is a content gap: it shows up in the Knowledge base tab.
+  if (reason === "docs") kbGap(q, "desk");
   // The handoff is real: the question becomes a request in the agent desk's Live requests.
   let id;
   Desk.update(m => {
@@ -1213,7 +1500,7 @@ function handoffMsg(reason, q){
       {who:"customer", name: customer.name, text: q, at: now}]};
   });
   const el = addMsg("bot handoff", `<span class="from">Handed off · ${esc(id)} created</span>${txt} They answer within 1 business day (4 business hours on the Business plan). <button type="button" class="linkbtn" data-open-req>See ${esc(id)} on the agent desk</button>`);
-  el.querySelector("[data-open-req]").addEventListener("click", () => { curSet = "live"; document.querySelectorAll("#set-seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.set === "live")); curId = id; showTab("triage"); renderQueue(); renderDetail(); });
+  el.querySelector("[data-open-req]").addEventListener("click", () => goTicket("live", id));
   if (curSet === "live") renderQueue();
 }
 async function ask(q){
@@ -1222,10 +1509,10 @@ async function ask(q){
   if (HUMAN.test(q)){ renderTrace(q, [], {ok:false, why:"The customer asked for a person, so the bot steps aside immediately."}); handoffMsg("person", q); return; }
   // Follow-ups like "what about annual?" borrow the previous question's words.
   const followUp = lastQ && FOLLOW.test(q) && tokenize(q).length <= 3;
-  const hits = search(followUp ? `${lastQ} ${q}` : q, 3); if (!followUp) lastQ = q;
+  const hits = searchAll(followUp ? `${lastQ} ${q}` : q, 3); if (!followUp) lastQ = q;
   const ok = hits.length && confident(hits[0].score, hits[0].coverage);
   if (!ok){ renderTrace(q, hits, {ok:false, why: hits.length ? "The best match is too weak to trust, so this goes to the support team." : "Nothing in the help center covers this."}); handoffMsg("docs", q); return; }
-  const top = hits[0].c, src = `<span class="src">Source: <a href="${esc(top.url)}" target="_blank" rel="noopener">${esc(top.title)}</a></span>`;
+  const top = hits[0].c, src = `<span class="src">Source: <a href="#kb" data-kb-open="${esc(top.slug)}">${esc(top.title)}</a></span>`;
   const useLocal = chatMode === "local" && localModel, useClaude = chatMode === "ai" && sample, useCloud = chatMode === "cloud" && cloudOn;
   if (useLocal || useClaude || useCloud){
     const who = useLocal ? "Your local model" : useCloud ? "Llama 3.3 70B (Cloudflare)" : "Claude";
@@ -1340,6 +1627,196 @@ async function aiTriage(ticket, baseline, engine="claude"){
 }
 
 /*__DESK_STORE__*/
+/*__KB_SHARED__*/
+
+/* ---------- knowledge base: browse, measure and write the help articles ----------
+   The articles are the same ones the Keeper answers from. Built-in articles come from docs/ and are read-only.
+   Articles written here live in this browser (the desk store); once published, the help chat, the portal's
+   Keeper and its request-form suggestions can find them. Triage keeps using the built-in index only, so a
+   visitor's article can never change a triage result or the parity test. */
+const KB_CATS = [...new Set([...D.kb.list.map(a => a.category), "Other"])];
+const ART_CAT = {billing:"Billing", refund:"Billing", seats:"Billing", cancellation:"Billing", account_access:"Account", security:"Account", data_privacy:"Account",
+  integrations:"Integrations", notifications:"Notifications", workspace_setup:"Projects", bug:"Troubleshooting", outage:"Troubleshooting"};
+let kbCur = null, kbEdit = null, allIdx = null, allStamp = "";
+function searchAll(q, k=3){
+  const stamp = kbStamp();
+  if (!stamp) return search(q, k);
+  if (stamp !== allStamp){ allIdx = kbIndex([...D.kb.chunks, ...kbPublished().flatMap(kbChunks)], tokenize); allStamp = stamp; }
+  return allIdx(q, k);
+}
+const kbArticles = () => [...D.kb.list.map(a => ({...a, builtin:true, status:"published"})), ...(Desk.data.articles || [])];
+const kbFind = slug => kbArticles().find(a => a.slug === slug);
+const artTitle = slug => kbFind(slug)?.title || slug;
+const kbSections = a => a.builtin ? CH.filter(c => c.slug === a.slug) : kbChunks(a);
+function portalArticleUrl(slug){
+  const rel = `${/\/demo\/(index\.html)?$/.test(location.pathname || "") ? "../" : ""}portal/#article/${slug}`;
+  try { return new URL(rel, String(location.href).split("#")[0]).href; } catch { return rel; }
+}
+const findTicket = id => [...Desk.data.requests, ...D.sets.sample.tickets, ...D.sets.unseen.tickets].find(t => t.id === id);
+const kbIsLive = id => !!id && Desk.data.articles.some(x => x.id === id && x.status === "published");
+const kbFocusRow = () => $(`#kb-list [data-kb="${CSS.escape(kbCur || "")}"]`)?.focus({preventScroll:true});
+let kbGapsAll = false;
+const kbDirty = () => !!kbEdit && JSON.stringify([kbEdit.title, kbEdit.category, kbEdit.body]) !== kbEdit.orig;
+$("#kb-cat").innerHTML += KB_CATS.map(c => `<option>${esc(c)}</option>`).join("");
+
+function kbListHTML(){
+  const q = $("#kb-q").value.trim(), cat = $("#kb-cat").value, low = q.toLowerCase();
+  let arts = kbArticles().filter(a => !cat || a.category === cat);
+  if (q){
+    const hit = [...new Set(searchAll(q, 12).map(h => h.c.slug))];
+    arts = arts.filter(a => hit.includes(a.slug) || `${a.title} ${a.builtin ? "" : a.body}`.toLowerCase().includes(low));
+    arts.sort((a, b) => (hit.indexOf(a.slug) + 1 || 99) - (hit.indexOf(b.slug) + 1 || 99));
+  }
+  const pub = arts.filter(a => a.status === "published"), unpub = arts.filter(a => a.status !== "published");
+  if (!kbEdit && !arts.some(a => a.slug === kbCur)) kbCur = (pub[0] || unpub[0])?.slug || null;
+  const row = a => `<button type="button" class="mac-row kbt-row" data-kb="${esc(a.slug)}" ${!kbEdit && a.slug === kbCur ? 'aria-current="true"' : ""}><span class="t">${esc(a.title)}</span><span class="row">${a.builtin ? "" : '<span class="chip">Written here</span>'}${a.status !== "published" ? '<span class="lozenge" data-s="customer">Draft</span>' : ""}</span></button>`;
+  const gaps = q || cat ? [] : kbOpenGaps();
+  let html = gaps.length ? `<div class="kbt-group">Content gaps <span class="count">${gaps.length}</span></div><p class="kbt-hint note">Questions the Keeper couldn't answer from the articles.</p>` + gaps.slice(0, kbGapsAll ? gaps.length : 8).map(g =>
+    `<div class="kbt-gap" data-gap="${esc(g.norm)}"><span class="t">“${esc(g.q)}”</span><span class="note">Asked ${g.count === 1 ? "once" : g.count + " times"} · ${g.source === "portal" ? "help portal" : "help chat"}</span>
+      <span class="acts"><button type="button" class="linkbtn" data-gap-write>Write article</button><button type="button" class="linkbtn" data-gap-dismiss>Dismiss</button></span></div>`).join("")
+    + (gaps.length > 8 ? `<p class="kbt-hint"><button type="button" class="linkbtn" data-gaps-all aria-expanded="${kbGapsAll}">${kbGapsAll ? "Show fewer" : `Show all ${gaps.length}`}</button></p>` : "") : "";
+  if (q) html += pub.map(row).join("");
+  else for (const c of KB_CATS){ const list = pub.filter(a => (KB_CATS.includes(a.category) ? a.category : "Other") === c); if (list.length) html += `<div class="kbt-group">${esc(c)}</div>` + list.map(row).join(""); }
+  if (unpub.length) html += `<div class="kbt-group">Drafts <span class="count">${unpub.length}</span></div>` + unpub.map(row).join("");
+  return html || `<p class="qnone">No articles match${q ? ` “${esc(q)}”` : ""}.</p>`;
+}
+function kbEditorHTML(){
+  const e = kbEdit, live = kbIsLive(e.id);
+  return `<form class="kbt-edit" id="kbe" novalidate>
+    <h3>${e.id ? "Edit article" : "New article"}</h3>
+    ${e.from?.ticket ? `<p class="internal">Started from request ${esc(e.from.ticket)}. Check for customer details before you publish. Articles are public.</p>` : ""}
+    <label>Title<input id="kbe-title" maxlength="120" autocomplete="off" value="${esc(e.title)}"></label>
+    <label>Category<select id="kbe-cat">${KB_CATS.map(c => `<option ${c === e.category ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></label>
+    <label>Article<textarea id="kbe-body" rows="16" maxlength="8000">${esc(e.body)}</textarea></label>
+    <p class="note">Start a line with <code>## </code> to begin a section. **Bold**, lists and tables work too.</p>
+    <p class="kbt-err" id="kbe-err" role="alert" hidden></p>
+    <div class="kbt-acts">${live ? '<button class="btn primary" type="button" data-kbe="save">Save changes</button>' : '<button class="btn primary" type="button" data-kbe="publish">Publish</button><button class="btn" type="button" data-kbe="save">Save draft</button>'}<button class="linkbtn" type="button" data-kbe="cancel">Cancel</button></div>
+    ${live ? '<p class="note">This article is published, so saving changes what customers see.</p>' : ""}
+  </form>`;
+}
+function kbViewHTML(){
+  if (kbEdit) return kbEditorHTML();
+  const a = kbFind(kbCur);
+  if (!a) return `<div class="empty"><p class="note">Pick an article, or write a new one.</p></div>`;
+  const secs = kbSections(a), s = kbStat(a.slug), votes = s.helpful + s.unhelpful, live = a.status === "published";
+  const from = a.from?.ticket ? `Started from request ${a.from.ticket}.` : a.from?.gap ? `Written for the question “${a.from.gap}”.` : "";
+  return `<article class="kbt-art">
+    <h3>${esc(a.title)}</h3>
+    <div class="meta"><span class="chip">${esc(a.category || "Other")}</span><span class="chip">${secs.length} section${secs.length === 1 ? "" : "s"}</span><span class="chip">${a.builtin ? "Built in" : "Written here"}</span>${live ? "" : '<span class="lozenge" data-s="customer">Draft</span>'}</div>
+    <p class="kbt-stats">${live ? `Viewed ${s.views} · Shared ${s.shared} · Solved ${s.solved}${votes ? ` · ${s.helpful} of ${votes} found it helpful` : ""}` : "Not published, so customers and the Keeper can't see it yet."}</p>
+    <div class="kbt-body md">${secs.map(c => `${c.heading === "Overview" ? "" : `<h4>${esc(c.heading)}</h4>`}${kbMd(c.text)}`).join("") || '<p class="note">This article is empty.</p>'}</div>
+    ${from ? `<p class="note">${esc(from)}</p>` : ""}
+    <div class="kbt-acts">
+      ${a.builtin ? "" : `<button class="btn" type="button" data-kba="edit">Edit</button><button class="btn" type="button" data-kba="${live ? "unpublish" : "publish"}">${live ? "Unpublish" : "Publish"}</button>`}
+      ${live ? `<a class="btn" href="${esc(portalArticleUrl(a.slug))}" target="_blank" rel="noopener">Open in portal ↗</a>` : ""}
+      ${a.builtin ? `<a class="linkbtn" href="${esc(D.kb.docs_url)}/${esc(a.slug)}.md" target="_blank" rel="noopener">Source file ↗</a>` : `<button class="linkbtn" type="button" data-kba="delete">Delete</button>`}
+    </div>
+  </article>`;
+}
+// While the editor is open, only the list is redrawn, so typing is never lost to a refresh from another tab.
+function renderKB(){
+  $("#kb-list").innerHTML = kbListHTML();
+  if (!kbEdit || !$("#kbe")) $("#kb-view").innerHTML = kbViewHTML();
+}
+function openArticle(slug){
+  if (kbDirty()){ showTab("kb"); toast("Save or cancel the article you're editing first."); return; }
+  kbEdit = null; kbCur = slug; $("#kb-q").value = ""; $("#kb-cat").value = "";
+  showTab("kb"); renderKB();
+  if (matchMedia("(max-width:920px)").matches) $("#kb-view").scrollIntoView({block:"start"});
+}
+function editArticle(id, prefill){
+  if (kbDirty()){ showTab("kb"); toast("Save or cancel the article you're editing first."); return; }
+  const a = id ? kbArticle(id) : null;
+  kbEdit = {id: a?.id || null, title: a?.title || "", category: a?.category || "Other", body: a?.body || "", from: a?.from || null, ...(prefill || {})};
+  kbEdit.orig = a ? JSON.stringify([a.title, a.category, a.body]) : JSON.stringify(["", "Other", ""]);
+  showTab("kb"); $("#kb-view").innerHTML = ""; renderKB(); $("#kbe-title")?.focus();
+  if (matchMedia("(max-width:920px)").matches) $("#kb-view").scrollIntoView({block:"start"});
+}
+// A reply reads like a letter; an article shouldn't. Drop the greeting, the opener and the sign-off.
+function stripLetter(text){
+  return String(text || "").replace(/^\s*hi\b[^\n]*,\s*\n+/i, "").replace(/Thank you for contacting Pharos[^.!?\n]*[.!?]\s*/i, "")
+    .replace(/\n\n[^\n]{1,30},\n[^\n]+(?:\n[^\n]+)?\s*$/, "").trim();
+}
+function draftFromTicket(t, r){
+  const last = [...Desk.stateOf(t).thread].reverse().find(e => e.who === "agent");
+  const solution = stripLetter(last ? last.text : (drafts[t.id]?.reply || draftText(r)));
+  return {title: t.subject.slice(0, 120), category: ART_CAT[r.category] || "Other", from: {ticket: t.id},
+    body: `## Problem\n${t.subject}\n\n## Solution\n${solution || "Write the steps that solved it."}`};
+}
+function saveArticle(publish){
+  const e = kbEdit, title = e.title.trim(), body = e.body.trim(), err = $("#kbe-err"), wasLive = kbIsLive(e.id);
+  const fail = (msg, sel) => { err.textContent = msg; err.hidden = false; $(sel)?.focus(); };
+  if (!title) return fail("Give the article a title.", "#kbe-title");
+  if ((publish || wasLive) && !kbChunks({slug:"x", title, body}).length) return fail(wasLive ? "A published article can't be empty. Unpublish it first if you want to clear it." : "Write the article before you publish it.", "#kbe-body");
+  let slug, id = e.id;
+  Desk.update(m => {
+    const now = new Date().toISOString();
+    let a = id && m.articles.find(x => x.id === id);
+    if (!a){
+      m.kbSeq = (m.kbSeq || 0) + 1; id = `KB-${m.kbSeq}`;
+      a = {id, slug: `kb-${m.kbSeq}-${kbSlug(title)}`.replace(/-+$/, ""), status: "draft", from: e.from || null, created_at: now};
+      m.articles.push(a);
+      const t = e.from?.ticket && findTicket(e.from.ticket);
+      if (t) Desk.ensure(m, t).thread.push({who:"internal", name:"Alex", text:`Article draft ${id} started from this request.`, at: now});
+      const g = e.from?.gap && m.gaps.find(x => x.norm === kbNorm(e.from.gap));
+      if (g) g.article = id;
+    }
+    Object.assign(a, {title, category: e.category, body, updated_at: now});
+    if (publish) a.status = "published";
+    slug = a.slug;
+  });
+  kbEdit = null; kbCur = slug; $("#kb-q").value = ""; $("#kb-cat").value = "";
+  renderKB(); renderDetail(); kbFocusRow();
+  toast(publish ? `${id} published. The Keeper and the help portal can use it now.` : wasLive ? `${id} updated. Customers see the new version now.` : `${id} saved as a draft.`);
+}
+$("#kb-q").addEventListener("input", renderKB); $("#kb-cat").addEventListener("change", renderKB);
+$("#kb-new").addEventListener("click", () => editArticle(null));
+$("#kb").addEventListener("input", e => {
+  if (!kbEdit) return;
+  const k = {"kbe-title":"title", "kbe-cat":"category", "kbe-body":"body"}[e.target.id];
+  if (k){ kbEdit[k] = e.target.value; $("#kbe-err").hidden = true; }
+});
+$("#kb").addEventListener("submit", e => e.preventDefault());
+$("#kb").addEventListener("keydown", e => { if (e.key === "Escape" && kbEdit && !kbDirty() && e.target.closest("#kbe")){ kbEdit = null; renderKB(); kbFocusRow(); } });
+$("#kb").addEventListener("click", e => {
+  const row = e.target.closest("[data-kb]");
+  if (row){
+    if (kbDirty()) return toast("Save or cancel the article you're editing first.");
+    kbEdit = null; kbCur = row.dataset.kb; renderKB(); $(`#kb-list [data-kb="${CSS.escape(kbCur)}"]`)?.focus({preventScroll:true});
+    if (matchMedia("(max-width:920px)").matches) $("#kb-view").scrollIntoView({block:"start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"});
+    return;
+  }
+  const gap = e.target.closest("[data-gap]"), g = gap && (Desk.data.gaps || []).find(x => x.norm === gap.dataset.gap);
+  if (g && e.target.closest("[data-gap-write]")) return editArticle(null, {title: g.q.slice(0, 120), from: {gap: g.q}});
+  if (g && e.target.closest("[data-gap-dismiss]")){
+    const set = v => { Desk.update(m => { const x = m.gaps.find(y => y.norm === g.norm); if (x) x.dismissed = v; }); renderKB(); };
+    set(true); ($("#kb-list [data-gap] button") || $("#kb-list [data-kb]"))?.focus({preventScroll:true}); return toast("Gap dismissed.", {label:"Undo", run: () => set(false)});
+  }
+  const act = e.target.closest("[data-kbe]")?.dataset.kbe;
+  if (act === "cancel"){
+    const b = e.target.closest("[data-kbe]");
+    if (kbDirty() && b.dataset.sure !== "1"){ b.dataset.sure = "1"; b.textContent = "Discard changes?"; return; }
+    kbEdit = null; renderKB(); return kbFocusRow();
+  }
+  if (e.target.closest("[data-gaps-all]")){ kbGapsAll = !kbGapsAll; renderKB(); return $("[data-gaps-all]")?.focus({preventScroll:true}); }
+  if (act) return saveArticle(act === "publish");
+  const btn = e.target.closest("[data-kba]"), a = btn && kbArticle(kbCur);
+  if (!a) return;
+  const what = btn.dataset.kba;
+  if (what === "edit") return editArticle(a.id);
+  if (what === "delete"){
+    if (btn.dataset.sure !== "1"){ btn.dataset.sure = "1"; btn.textContent = "Delete this article?"; return; }
+    Desk.update(m => { m.articles = m.articles.filter(x => x.id !== a.id); for (const g2 of m.gaps) if (g2.article === a.id) g2.article = null; });
+    kbCur = null; renderKB(); kbFocusRow(); return toast(`${a.id} deleted.`);
+  }
+  if (what === "publish" && !kbChunks(a).length) return toast("Write the article before you publish it.");
+  Desk.update(m => { const x = m.articles.find(y => y.id === a.id); x.status = what === "publish" ? "published" : "draft"; x.updated_at = new Date().toISOString(); });
+  renderKB(); $(`#kb-view [data-kba="${what === "publish" ? "unpublish" : "publish"}"]`)?.focus({preventScroll:true}); toast(what === "publish" ? `${a.id} published.` : `${a.id} unpublished. Customers can't see it now.`);
+});
+// Any "open this article" link on the page (chat sources, ticket sidebar, Grounded in) lands in the Knowledge base tab.
+document.addEventListener("click", e => { const a = e.target.closest("[data-kb-open]"); if (!a) return; e.preventDefault(); openArticle(a.dataset.kbOpen); });
+if (!$("#kb").hidden) renderKB();
+
 
 /* ---------- agent desk: queue + issue view (modeled on Jira Service Management) ---------- */
 const ORDER = {urgent:0, high:1, normal:2, low:3};
@@ -1418,7 +1895,7 @@ function goTicket(set, id){
   curSet = set; document.querySelectorAll("#set-seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.set === set));
   const t = setData().tickets.find(x => x.id === id);
   if (t && !inView(curView, t)) curView = "all";
-  curId = id; showTab("triage"); renderQueue(); renderDetail();
+  curId = id; phoneOpen = true; showTab("triage"); renderQueue(); renderDetail();
 }
 
 /* ---------- routing: the team a ticket goes to, and the rules that sent it there ---------- */
@@ -1514,6 +1991,39 @@ if (pchan){
   addEventListener("pagehide", () => { try { pchan.postMessage({tab: TAB_ID, id: null}); } catch {} });
 }
 
+/* ---------- incidents: several requests about one problem, updated together ----------
+   Like linking requests to an incident in Jira Service Management. An incident belongs to one queue. Which
+   requests belong to it is stored on each request (state.incident), so there is one source of truth. */
+const ALL_TEMPLATE = "Hi {first name},\n\nThank you for contacting Pharos. \n\nBest,\nAlex\nPharos Support";
+let incDraft = null;       // the ticket whose "name this incident" box is open
+const incidentOf = t => { const id = Desk.stateOf(t).incident; return id ? Desk.data.incidents.find(i => i.id === id) || null : null; };
+const queueOf = set => set === "live" ? Desk.data.requests : (D.sets[set]?.tickets || []);
+const linkedTickets = inc => queueOf(inc.set).filter(t => Desk.data.state[t.id]?.incident === inc.id);
+function similarTickets(t, r){
+  return queueOf(curSet).filter(x => x.id !== t.id && !isHandled(x) && !Desk.stateOf(x).incident && resultFor(x.id)?.category === r.category).slice(0, 5);
+}
+function incidentHTML(t, r){
+  const inc = incidentOf(t);
+  if (inc){
+    const others = linkedTickets(inc).filter(x => x.id !== t.id), similar = inc.status === "open" ? similarTickets(t, r) : [];
+    return `<div class="incident" data-inc="${esc(inc.id)}"><span class="eyebrow">Incident</span>
+      <b><span class="mono">${esc(inc.id)}</span> ${esc(inc.title)}</b>
+      <span><span class="lozenge" data-s="${inc.status === "open" ? "progress" : "resolved"}">${inc.status === "open" ? "Open" : "Resolved"}</span> <span class="note">${others.length + 1} linked request${others.length ? "s" : ""}</span></span>
+      ${others.length ? `<div class="hist">${others.map(x => { const xs = Desk.stateOf(x);
+        return `<button type="button" class="hist-item" data-go="${esc(inc.set)}" data-id="${esc(x.id)}"><span class="mono">${esc(x.id)}</span> ${esc(x.subject)} <span class="lozenge" data-s="${xs.status}">${STATUS[xs.status]}</span></button>`; }).join("")}</div>` : ""}
+      ${similar.length ? `<div class="hist"><span class="eyebrow">Similar open requests</span>${similar.map(x =>
+        `<div class="inc-sim"><span><span class="mono">${esc(x.id)}</span> ${esc(x.subject)}</span><button type="button" class="linkbtn" data-inc-add="${esc(x.id)}" aria-label="Link ${esc(x.id)} to ${esc(inc.id)}">Link</button></div>`).join("")}</div>` : ""}
+      <span class="inc-acts"><button type="button" class="linkbtn" data-inc-unlink>Unlink this request</button>${inc.status === "resolved" ? `<button type="button" class="linkbtn" data-inc-reopen>Reopen incident</button>` : ""}</span></div>`;
+  }
+  const open = Desk.data.incidents.filter(i => i.set === curSet && i.status === "open");
+  return `<div class="incident"><span class="eyebrow">Incident</span>
+    ${incDraft === t.id ? `<label class="sr-only" for="inc-title">Incident title</label><input id="inc-title" maxlength="120" autocomplete="off" value="${esc(t.subject)}">
+      <span class="inc-acts"><button type="button" class="btn" data-inc-create>Create incident</button><button type="button" class="linkbtn" data-inc-cancel>Cancel</button></span>`
+      : `<span class="note">Several customers with the same problem? Link their requests and update them together.</span><button type="button" class="linkbtn" data-inc-new>Create incident from this request</button>`}
+    ${open.length ? `<label class="sr-only" for="inc-link">Link to an open incident</label><select id="inc-link"><option value="">Link to an open incident…</option>${open.map(i => `<option value="${esc(i.id)}">${esc(i.id)}: ${esc(i.title)}</option>`).join("")}</select>` : ""}
+  </div>`;
+}
+
 function renderQueue(){
   const liveOpen = Desk.data.requests.filter(t => !isHandled(t)).length;
   const lb = document.querySelector('#set-seg [data-set="live"]');
@@ -1522,8 +2032,9 @@ function renderQueue(){
   const s = setData();
   const rows = s.tickets.map(t=>({t, r:resultFor(t.id)})).sort((a,b)=>ORDER[a.r.priority]-ORDER[b.r.priority]);
   const sum = s.summary;
-  $("#qsum").innerHTML = PR.slice().reverse().map(p=>`<span class="pill p-${p}">${sum.by_priority[p]} ${p}</span>`).join("") +
-    `<span class="chip">${sum.ready_to_send} ready</span><span class="chip">${sum.needs_human} need a person</span>`;
+  // One quiet line: the two numbers that need attention stand out, the rest is plain text.
+  $("#qsum").innerHTML = [sum.by_priority.urgent ? `<b class="q-urgent">${sum.by_priority.urgent} urgent</b>` : "", sum.by_priority.high ? `<b class="q-high">${sum.by_priority.high} high</b>` : "",
+    `${sum.needs_human} need a person`, `${sum.ready_to_send} ready to send`].filter(Boolean).join('<span aria-hidden="true"> · </span>');
   const n = rows.length, k = rows.filter(x=>isHandled(x.t)).length;
   rows.sort((a,b) => isHandled(a.t) - isHandled(b.t));
   const shown = rows.filter(x => inView(curView, x.t));
@@ -1536,7 +2047,7 @@ function renderQueue(){
   $("#queue").innerHTML = tools + `<div class="qprog"><span><b>${k} of ${n}</b> handled${k && k<n ? " · next up is at the top" : ""}</span><div class="bar"><i style="width:${n?Math.round(k/n*100):0}%"></i></div>${viewsHTML(rows)}</div>` +
     (shown.length ? "" : `<p class="qnone">Nothing in this view.</p>`) + shown.map(({t,r})=>{ const st = Desk.stateOf(t), done = isHandled(t), sla = live ? slaState(t, r) : null;
       return `<button class="qitem${done?" done":""}" data-id="${t.id}" data-p="${r.priority}" aria-current="${t.id===curId}">
-      <span class="row"><span class="pill p-${r.priority}">${r.priority}</span>${catChip(r.category)}${r.churn_risk?'<span class="flag">churn risk</span>':""}${live || st.status!=="open" ? `<span class="lozenge" data-s="${st.status}">${STATUS[st.status]}</span>` : ""}<span class="watch" hidden></span></span>
+      <span class="row"><span class="pill p-${r.priority}">${r.priority}</span>${catChip(r.category)}${r.churn_risk?'<span class="flag">churn risk</span>':""}${live || st.status!=="open" ? `<span class="lozenge" data-s="${st.status}">${STATUS[st.status]}</span>` : ""}${incidentOf(t) ? `<span class="inc-chip" title="${esc(incidentOf(t).title)}">${esc(st.incident)}</span>` : ""}<span class="watch" hidden></span></span>
       <span class="subj">${esc(t.subject)}</span><span class="who"><span class="mono">${t.id}</span> · ${esc(t.customer.business || t.customer.name)}${live ? ` · via ${esc(t.channel)} · ${ago(t.created_at)}` : ""}${sla && !done ? ` · <span class="sla ${sla.cls}">${sla.text}</span>` : ""}</span></button>`; }).join("");
   bindQueueTools(); paintPresence();
 }
@@ -1553,7 +2064,7 @@ function bindQueueTools(){
         {who:"system", text:`Email to support@pharos.example became request ${id}`, at:t.created_at},
         {who:"customer", name:e.customer.name, text:e.body, at:t.created_at}]};
     });
-    curId = id; renderQueue(); renderDetail(); toast(`New email from ${Desk.data.requests.at(-1).customer.name}: ${id}`);
+    curId = id; renderQueue(); renderDetail(); toast(`New email from ${esc(Desk.data.requests.at(-1).customer.name)}: ${esc(id)}`);
   });
 }
 function verdictHTML(r){
@@ -1577,16 +2088,26 @@ function composerHTML(t, r, st){
   const d = drafts[t.id] || (drafts[t.id] = {reply: draftText(r), note: "", mode: "reply"});
   if (r.category === "spam") return `<div class="composer-box"><p class="note">This looks like a vendor pitch, so there's nothing to reply to.</p>
     <div class="draft-actions"><button class="btn primary" data-close>Close as spam</button></div></div>`;
-  const ph = /\[[^\]]+\]/.test(d.reply);
+  const ph = /\[[^\]]+\]/.test(d.reply), mac = MACROS[d.macro || r.macro_id];
+  const inc = incidentOf(t), linked = inc ? linkedTickets(inc).filter(x => Desk.stateOf(x).status !== "closed") : [];
+  if (d.mode === "all" && !inc) d.mode = "reply";
+  if (inc && d.all === undefined) d.all = ALL_TEMPLATE;
+  const label = {reply:"Reply to customer", note:"Internal note", all:"Update for every linked request"}[d.mode];
   return `<div class="composer-box" data-mode="${d.mode}">
     <div class="ctabs" role="tablist" aria-label="Respond">
       <button role="tab" type="button" data-mode="reply" aria-selected="${d.mode==="reply"}">Reply to customer</button>
       <button role="tab" type="button" data-mode="note" aria-selected="${d.mode==="note"}">Add internal note</button>
+      ${inc ? `<button role="tab" type="button" data-mode="all" aria-selected="${d.mode==="all"}">Update all linked (${linked.length})</button>` : ""}
+      ${d.mode==="note" ? "" : `<span class="slash-hint">Type <kbd>/</kbd> for macros</span>`}
     </div>
-    <label class="sr-only" for="cmp">${d.mode==="reply"?"Reply to customer":"Internal note"}</label>
-    <textarea id="cmp" rows="${d.mode==="reply"?11:4}" placeholder="${d.mode==="reply"?"Write a reply the customer will see":"Only agents see internal notes"}">${esc(d.mode==="reply"?d.reply:d.note)}</textarea>
+    ${d.mode==="reply" && mac?.internal_note ? `<p class="macro-note"><span class="eyebrow">Macro note on ${mac.id}</span>${esc(mac.internal_note)}</p>` : ""}
+    ${d.mode==="all" ? `<p class="note">Goes to ${linked.length} linked request${linked.length === 1 ? "" : "s"} as a reply from you. <b>{first name}</b> becomes each customer's first name.</p>` : ""}
+    <label class="sr-only" for="cmp">${label}</label>
+    <textarea id="cmp" rows="${d.mode==="note"?4:11}" placeholder="${d.mode==="note"?"Only agents see internal notes":"Write a reply the customer will see"}">${esc(d[d.mode] || "")}</textarea>
     <div class="draft-h">
-      ${d.mode==="reply" ? `<button class="btn primary" data-send>Send reply</button><button class="btn" data-send data-resolve>Send and resolve</button>` : `<button class="btn primary" data-note>Save note</button>`}
+      ${d.mode==="reply" ? `<button class="btn primary" data-send>Send reply</button><button class="btn" data-send data-resolve>Send and resolve</button>`
+        : d.mode==="all" ? `<button class="btn primary" data-send-all>Send update to all</button><button class="btn" data-send-all data-resolve>Send and resolve incident</button>`
+        : `<button class="btn primary" data-note>Save note</button>`}
       <span class="engine">${d.mode==="reply" ? "Drafted by " + esc(r.engine==="rules"?"the offline rules engine":r.engine) : ""}</span>
       ${d.mode==="reply" ? `<span class="draft-actions">
         <button class="btn" data-copy>Copy</button>
@@ -1601,32 +2122,36 @@ function composerHTML(t, r, st){
 }
 function sideHTML(t, r, st){
   const sla = slaState(t, r), row = (k, v) => `<div class="srow"><span class="eyebrow">${k}</span><span>${v}</span></div>`;
-  const kbSeen = new Set(), kb = search(`${t.subject} ${t.body}`, 6).filter(h => h.score > 1.5 && !kbSeen.has(h.c.slug) && kbSeen.add(h.c.slug)).slice(0, 3);
+  const kbSeen = new Set(), kb = searchAll(`${t.subject} ${t.body}`, 6).filter(h => h.score > 1.5 && !kbSeen.has(h.c.slug) && kbSeen.add(h.c.slug)).slice(0, 3);
   return `<aside class="issue-side" aria-label="Request details">
     ${custHTML(t)}
     <label class="srow"><span class="eyebrow">Status</span>
       <select id="st-sel" ${curSet==="own"?"disabled":""}>${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${k===st.status?"selected":""}>${v}</option>`).join("")}</select></label>
     ${row("Assignee", st.assignee ? `<span class="avatar" aria-hidden="true">A</span>${esc(st.assignee)}` : `Unassigned ${curSet!=="own"?'<button class="linkbtn" data-assign>Assign to me</button>':""}`)}
     <div class="sla-box ${sla.cls}"><span class="eyebrow">Time to first response</span><b>${esc(sla.text)}</b><span class="note">${esc(sla.why)}</span></div>
-    ${routeHTML(t, r)}${st.csat ? ratingHTML(st.csat) : ""}
-    ${row("Request type", esc(t.request_type || (t.channel==="chat"?"Chat":"Emailed request")))}
-    ${row("Priority", `<span class="pill p-${r.priority}">${r.priority}</span>`)}
-    ${row("Category", catChip(r.category))}
-    ${row("Sentiment", esc(r.sentiment))}
-    ${row("Churn risk", r.churn_risk ? '<span class="flag">Yes</span>' : "No")}
-    ${row("Confidence", `${Math.round((+r.confidence||0)*100)}%`)}
-    ${row("Macro", `<span class="mono">${r.macro_id}</span> ${esc(r.macro_title)}`)}
-    <div class="srow"><span class="eyebrow">Labels</span><span class="tags">${r.tags.map(x=>`<span class="chip">#${esc(x)}</span>`).join("")}</span></div>
+    ${curSet!=="own" && r.category!=="spam" ? incidentHTML(t, r) : ""}
     <div class="kb"><span class="eyebrow">Knowledge base</span>
-      ${kb.length ? kb.map(h=>`<div class="kb-item"><a href="${esc(h.c.url)}" target="_blank" rel="noopener">${esc(h.c.title)}</a><span class="note">${esc(h.c.heading)}</span>
-        ${curSet!=="own" && r.category!=="spam" ? `<button class="linkbtn" data-share="${esc(h.c.slug)}" data-title="${esc(h.c.title)}" data-url="${esc(h.c.url)}">Share with customer</button>` : ""}</div>`).join("")
+      ${kb.length ? kb.map(h=>`<div class="kb-item"><a href="#kb" data-kb-open="${esc(h.c.slug)}">${esc(h.c.title)}</a><span class="note">${esc(h.c.heading)}</span>
+        ${curSet!=="own" && r.category!=="spam" ? `<button class="linkbtn" data-share="${esc(h.c.slug)}" data-title="${esc(h.c.title)}" data-url="${esc(portalArticleUrl(h.c.slug))}">Share with customer</button>` : ""}</div>`).join("")
         : '<p class="note">No closely matching articles.</p>'}
+      ${curSet!=="own" && r.category!=="spam" ? `<button class="linkbtn" type="button" data-draft-article>Draft article from this ticket</button>` : ""}
     </div>
+    ${routeHTML(t, r)}${st.csat ? ratingHTML(st.csat) : ""}
+    <details class="triage-details"><summary>Triage details</summary><div class="tgrid">
+      ${row("Request type", esc(t.request_type || (t.channel==="chat"?"Chat":"Emailed request")))}
+      ${row("Priority", `<span class="pill p-${r.priority}">${r.priority}</span>`)}
+      ${row("Category", catChip(r.category))}
+      ${row("Sentiment", esc(r.sentiment))}
+      ${row("Churn risk", r.churn_risk ? '<span class="flag">Yes</span>' : "No")}
+      ${row("Confidence", `${Math.round((+r.confidence||0)*100)}%`)}
+      <div class="srow wide"><span class="eyebrow">Macro</span><span><span class="mono">${r.macro_id}</span> ${esc(r.macro_title)}</span></div>
+      <div class="srow wide"><span class="eyebrow">Labels</span><span class="tags">${r.tags.map(x=>`<span class="chip">#${esc(x)}</span>`).join("")}</span></div>
+    </div></details>
   </aside>`;
 }
 function renderDetail(){
   if (presFor !== curId){ presFor = curId; myTyping = false; }
-  beat();
+  beat(); syncPhone();
   let t, r;
   if (curSet === "own"){ t = ownTicket; r = ownResult; }
   else { t = setData().tickets.find(x=>x.id===curId); r = t && resultFor(curId); }
@@ -1636,37 +2161,46 @@ function renderDetail(){
       <p>Every customer in this queue has an answer. The light's on, and nobody's waiting.</p>
       ${curSet!=="live" ? '<button class="btn" id="reset-queue">Reset the queue</button>' : ""}</div>`;
     const rq = $("#reset-queue");
-    if (rq) rq.addEventListener("click", () => { Desk.update(m => { for (const x of setData().tickets) delete m.state[x.id]; }); curId = nextOpen(null); renderQueue(); renderDetail(); });
+    if (rq) rq.addEventListener("click", () => { Desk.update(m => { for (const x of setData().tickets) delete m.state[x.id]; m.incidents = (m.incidents || []).filter(i => i.set !== curSet); }); curId = nextOpen(null); renderQueue(); renderDetail(); });
     return;
   }
   if (!t || !r){ $("#detail").innerHTML = `<div class="detail"><p class="note">Pick a ticket from the queue.</p></div>`; return; }
   const st = curSet === "own" ? {status:"open", assignee:null, thread:[{who:"customer", name:t.customer.name, text:t.body, at:new Date().toISOString()}]} : Desk.stateOf(t);
-  const m = MACROS[r.macro_id];
+  const m = MACROS[r.macro_id], inc = curSet === "own" ? null : incidentOf(t);
   $("#detail").innerHTML = `<div class="issue">
     <div class="detail issue-main">
       ${curSet !== "own" ? `<button type="button" class="linkbtn back-q" data-backq>← Back to the queue</button>` : ""}
       <div class="d-head"><span class="eyebrow">${esc(t.id)} · via ${esc(t.channel)} · ${t.customer.plan==="None" || !t.customer.plan ? "not a customer" : esc(t.customer.plan) + " plan"}</span>
         <h2>${esc(t.subject)}</h2>${curSet === "live" && t.channel === "portal" ? `<a class="linkbtn view-cust" href="portal/#request/${esc(t.id)}" target="_blank" rel="noopener">View as customer ↗</a>` : ""}<span class="who">${esc(t.customer.name)}${t.customer.business ? ", " + esc(t.customer.business) : ""}${t.customer.email ? ` · <span class="mono">${esc(t.customer.email)}</span>` : ""}</span></div>
+      ${inc ? `<div class="inc-banner">Part of <b><span class="mono">${esc(inc.id)}</span></b><span>${linkedTickets(inc).length} linked request${linkedTickets(inc).length === 1 ? "" : "s"}</span><span class="lozenge" data-s="${inc.status === "open" ? "progress" : "resolved"}">${inc.status === "open" ? "Open" : "Resolved"}</span></div>` : ""}
       <div class="presence" id="presence" role="status" hidden></div>
-      ${timelineHTML(t, st)}
-      ${r.summary && r.summary !== t.subject ? `<div><span class="eyebrow">Summary for the agent</span><div style="margin-top:4px">${esc(r.summary)}</div></div>` : ""}
       ${verdictHTML(r)}
-      ${m?.internal_note ? `<div class="internal"><span class="eyebrow">Macro note on ${m.id}</span><br>${esc(m.internal_note)}</div>` : ""}
+      ${timelineHTML(t, st)}
+      ${curSet==="own" && m?.internal_note ? `<div class="internal"><span class="eyebrow">Macro note on ${m.id}</span><br>${esc(m.internal_note)}</div>` : ""}
       ${composerHTML(t, r, st)}
+      ${r.summary && r.summary !== t.subject ? `<div><span class="eyebrow">Summary for the agent</span><div style="margin-top:4px">${esc(r.summary)}</div></div>` : ""}
       ${curSet==="own" ? `<div><div class="draft-h"><h3>Draft reply</h3><span class="engine">${esc(r.engine==="rules"?"Offline rules engine":r.engine)}</span><span class="draft-actions">
         <button class="btn cloud-only" data-cloud ${cloudOn?"":"hidden"}>Draft with AI</button><button class="btn ai-only" data-ai ${sample?"":"hidden"}>Draft with Claude</button><button class="btn local-only" data-local ${localModel?"":"hidden"}>Draft with local AI</button></span></div>
         <div class="draft">${r.draft_reply ? esc(r.draft_reply).replace(/\[\[fill in: ([^\]]+)\]\]/g,'<span class="fillin">$1</span>') : '<span class="note">No reply. Closed as spam.</span>'}</div></div>` : ""}
-      <p class="note">Grounded in: ${r.cited_articles.map(s=>`<a href="${esc(D.kb.docs_url)}/${esc(s)}.md" target="_blank" rel="noopener">${esc(s)}</a>`).join(", ")}</p>
+      <p class="note grounded">Grounded in: ${r.cited_articles.map(s=>`<a href="#kb" data-kb-open="${esc(s)}">${esc(artTitle(s))}</a>`).join(", ")}</p>
     </div>
     ${sideHTML(t, r, st)}
   </div>`;
-  bindDetail(t, r); paintPresence();
+  bindDetail(t, r); paintPresence(); syncPhone();
+}
+// Phones show either the queue or one ticket. With nothing to open (inbox zero, Try your own), both stay visible.
+let phoneOpen = false;
+function syncPhone(){
+  const d = document.querySelector("#triage .desk"); if (!d?.classList) return;
+  d.classList.toggle("ticket-open", phoneOpen && curSet !== "own" && curId !== null);
+  d.classList.toggle("both", curSet === "own" || curId === null);
 }
 function bindDetail(t, r){
   const q = s => $("#detail " + s), d = drafts[t.id];
-  q("[data-backq]")?.addEventListener("click", () => { $("#queue").scrollIntoView({block: "start"}); $(`#queue .qitem[data-id="${t.id}"]`)?.focus(); });
+  q("[data-backq]")?.addEventListener("click", () => { phoneOpen = false; syncPhone(); const row = $(`#queue .qitem[data-id="${t.id}"]`); row?.scrollIntoView({block: "center"}); row?.focus({preventScroll: true}); });
   const ta = q("#cmp");
-  if (ta) ta.addEventListener("input", () => { d[d.mode === "reply" ? "reply" : "note"] = ta.value; if (d.mode === "reply") setTyping(true); });
+  if (ta) ta.addEventListener("input", () => { d[d.mode] = ta.value; if (d.mode !== "note") setTyping(true); });
+  if (ta && d.mode !== "note") bindSlash(ta, d, t, r);
   document.querySelectorAll("#detail [data-go]").forEach(b => b.addEventListener("click", () => goTicket(b.dataset.go, b.dataset.id)));
   document.querySelectorAll("#detail .ctabs [data-mode]").forEach(b => b.addEventListener("click", () => { d.mode = b.dataset.mode; renderDetail(); $("#cmp")?.focus(); }));
   const snapshot = () => JSON.stringify(Desk.data.state[t.id] || null);
@@ -1687,7 +2221,62 @@ function bindDetail(t, r){
     Desk.update(m => { const s = Desk.ensure(m, t); s.thread.push({who:"agent", name:"Alex", text, at:now}); s.first_response_at ||= now; s.status = to; s.assignee = "Alex";
       if (resolve) s.thread.push({who:"system", text:"Resolved by Alex", at:now}); });
     drafts[t.id] = {reply:"", note:"", mode:"reply"}; setTyping(false);
-    finish(`Reply sent to ${t.customer.name.split(" ")[0]}. Status: ${STATUS[to]}.`, snap, prev);
+    finish(`Reply sent to ${esc(t.customer.name.split(" ")[0])}. Status: ${STATUS[to]}.`, snap, prev);
+  }));
+  // Incidents: create, link, unlink, and one update for every linked request.
+  const sys = (st2, text) => st2.thread.push({who:"system", text, at:new Date().toISOString()});
+  const redraw = () => { renderQueue(); renderDetail(); };
+  const incFocus = sel => ($(`#detail ${sel}`) || $("#detail .incident button"))?.focus({preventScroll:true});
+  const linkTo = (x, id) => Desk.update(m => { const s2 = Desk.ensure(m, x); s2.incident = id; sys(s2, `Linked to incident ${id}`); });
+  q("[data-inc-new]")?.addEventListener("click", () => { incDraft = t.id; renderDetail(); const i = $("#inc-title"); i?.focus(); i?.select(); });
+  const incCancel = () => { incDraft = null; renderDetail(); incFocus("[data-inc-new]"); };
+  q("[data-inc-cancel]")?.addEventListener("click", incCancel);
+  const createInc = () => {
+    const title = ($("#inc-title")?.value || "").trim().slice(0, 120) || t.subject; let id;
+    Desk.update(m => { m.incSeq = (m.incSeq || 0) + 1; id = `INC-${m.incSeq}`; m.incidents.push({id, set: curSet, title, status: "open", created_at: new Date().toISOString()}); });
+    linkTo(t, id); incDraft = null; redraw(); incFocus("[data-inc-unlink]"); toast(`${id} created. Link the other requests about it, then update them together.`);
+  };
+  q("[data-inc-create]")?.addEventListener("click", createInc);
+  q("#inc-title")?.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); createInc(); } else if (e.key === "Escape"){ e.stopPropagation(); incCancel(); } });
+  q("#inc-link")?.addEventListener("change", e => { if (!e.target.value) return; linkTo(t, e.target.value); incDraft = null; redraw(); incFocus("[data-inc-unlink]"); });
+  document.querySelectorAll("#detail [data-inc-add]").forEach(b => b.addEventListener("click", () => {
+    const x = queueOf(curSet).find(y => y.id === b.dataset.incAdd), inc = incidentOf(t); if (!x || !inc) return;
+    linkTo(x, inc.id); redraw(); incFocus("[data-inc-add], [data-inc-unlink]"); toast(`${x.id} linked to ${inc.id}.`);
+  }));
+  q("[data-inc-unlink]")?.addEventListener("click", () => {
+    const inc = incidentOf(t); if (!inc) return;
+    Desk.update(m => { const s2 = Desk.ensure(m, t); delete s2.incident; sys(s2, `Unlinked from incident ${inc.id}`);
+      if (!queueOf(inc.set).some(y => m.state[y.id]?.incident === inc.id)) m.incidents = m.incidents.filter(i => i.id !== inc.id); });
+    if (d) d.mode = "reply"; redraw(); incFocus("[data-inc-new]");
+  });
+  q("[data-inc-reopen]")?.addEventListener("click", () => { const inc = incidentOf(t); Desk.update(m => { const i = m.incidents.find(y => y.id === inc.id); i.status = "open"; delete i.resolved_at; }); redraw(); incFocus("[data-inc-unlink]"); });
+  document.querySelectorAll("#detail [data-send-all]").forEach(send => send.addEventListener("click", () => {
+    const text = (ta?.value || "").trim(), resolve = send.hasAttribute("data-resolve"), inc = incidentOf(t);
+    if (!text || !inc){ ta?.focus(); return; }
+    const flat = v => v.replace(/\s+/g, " ").trim();
+    if (flat(text) === flat(ALL_TEMPLATE)){ ta?.focus(); return toast("Write the update before you send it to everyone."); }
+    const rival = watchers(t.id).find(w => w.typing);
+    if (rival && send.dataset.clash !== "1"){ send.dataset.clash = "1"; send.textContent = `${rival.short} is replying. Send anyway?`; return; }
+    if (/\[[^\]]+\]/.test(text) && send.dataset.sure !== "1"){ send.dataset.sure = "1"; send.textContent = "Send with [brackets]?"; return; }
+    const list = linkedTickets(inc).filter(x => Desk.stateOf(x).status !== "closed"), now = new Date().toISOString();
+    const snap = {states: list.map(x => [x.id, JSON.stringify(Desk.data.state[x.id] || null)]), inc: JSON.stringify(inc), draft: {...d}, id: t.id, set: curSet};
+    Desk.update(m => {
+      for (const x of list){
+        const s2 = Desk.ensure(m, x), first = x.customer?.anonymous ? "there" : (x.customer?.name || "").trim().split(" ")[0] || "there";
+        s2.thread.push({who:"agent", name:"Alex", text: text.replace(/\{first name\}/gi, () => first), at: now});
+        s2.first_response_at ||= now; s2.assignee = "Alex"; if (resolve) s2.status = "resolved"; else if (!HANDLED.has(s2.status)) s2.status = "progress";   // an update never reopens a handled request
+        if (resolve) s2.thread.push({who:"system", text:"Resolved by Alex", at: now});
+      }
+      if (resolve){ const i = m.incidents.find(y => y.id === inc.id); i.status = "resolved"; i.resolved_at = now; }
+    });
+    drafts[t.id] = {...d, all: ALL_TEMPLATE, mode: "reply"}; setTyping(false);
+    if (resolve) curId = nextOpen(t.id);
+    redraw();
+    toast(`Update sent to ${list.length} linked request${list.length === 1 ? "" : "s"}.${resolve ? ` ${inc.id} resolved.` : ""}`, {label:"Undo", run: () => {
+      Desk.update(m => { for (const [id, v] of snap.states){ const o = JSON.parse(v); if (o) m.state[id] = o; else delete m.state[id]; }
+        const i = m.incidents.findIndex(y => y.id === inc.id), old = JSON.parse(snap.inc); if (i >= 0) m.incidents[i] = old; else m.incidents.push(old); });
+      drafts[snap.id] = snap.draft; curSet = snap.set; curId = snap.id; redraw();
+    }});
   }));
   const note = q("[data-note]");
   if (note) note.addEventListener("click", () => {
@@ -1713,13 +2302,15 @@ function bindDetail(t, r){
     const line = `This article walks through it step by step: ${b.dataset.title} (${b.dataset.url})`;
     // put the link above the sign-off ("Best,", "Talk soon," … then the name)
     const sign = d.reply.match(/\n\n[^\n]{1,30},\n[^\n]+(?:\n[^\n]+)?\s*$/);
+    if (!d.reply.includes(b.dataset.url)) kbBump(b.dataset.share, "shared");
     d.reply = d.reply.includes(b.dataset.url) ? d.reply : sign ? d.reply.slice(0, sign.index) + `\n\n${line}` + d.reply.slice(sign.index) : `${d.reply}${d.reply ? "\n\n" : ""}${line}`;
     renderDetail(); toast("Article link added to your reply.");
   }));
+  q("[data-draft-article]")?.addEventListener("click", () => editArticle(null, draftFromTicket(t, r)));
   const cp = q("[data-copy]"); if (cp) cp.addEventListener("click", () => copyText(ta?.value || "", cp));
   document.querySelectorAll("#detail [data-ai], #detail [data-local], #detail [data-cloud]").forEach(ab => ab.addEventListener("click", async () => {
     const engine = ab.hasAttribute("data-local") ? "local" : ab.hasAttribute("data-cloud") ? "cloud" : "claude";
-    ab.disabled = true; ab.textContent = engine === "cloud" ? "Drafting a reply… (about 10–20 s)" : "Drafting a reply…";
+    ab.disabled = true; ab.textContent = engine === "cloud" ? "Drafting a reply… (about 10 to 20 s)" : "Drafting a reply…";
     try {
       const base = curSet==="own" ? rulesTriage(t) : setData().results.find(x=>x.ticket_id===t.id);
       const res = await aiTriage(t, base, engine);
@@ -1749,14 +2340,14 @@ function bindOwn(){
   });
 }
 function pickSet(name){
-  curSet = name; document.querySelectorAll("#set-seg button").forEach(x=>x.setAttribute("aria-pressed", x.dataset.set===name));
+  phoneOpen = false; curSet = name; document.querySelectorAll("#set-seg button").forEach(x=>x.setAttribute("aria-pressed", x.dataset.set===name));
   if (curSet === "own"){ ownResult = ownResult || rulesTriage(ownTicket); }
   else { curId = nextOpen(null); }
   renderQueue(); renderDetail();
 }
-const narrow = matchMedia("(max-width: 860px)");
-$("#queue").addEventListener("click", e => { const b = e.target.closest(".qitem"); if (!b) return; curId = b.dataset.id; renderQueue(); renderDetail();
-  if (narrow.matches) $("#detail").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"}); });
+const narrow = matchMedia("(max-width: 920px)");
+$("#queue").addEventListener("click", e => { const b = e.target.closest(".qitem"); if (!b) return; curId = b.dataset.id; phoneOpen = true; renderQueue(); renderDetail();
+  if (narrow.matches) $("#detail").scrollIntoView({block: "start"}); });
 document.querySelectorAll("#set-seg button").forEach(b => b.addEventListener("click", () => pickSet(b.dataset.set)));
 $("#queue").addEventListener("click", e => { const v = e.target.closest("[data-view]"); if (!v) return; curView = v.dataset.view; renderQueue(); $(`#queue [data-view="${curView}"]`)?.focus(); });
 // Requests raised in the portal (another tab) show up here live.
@@ -1765,11 +2356,12 @@ addEventListener("storage", e => {
   const before = Desk.data.requests.length; Desk.reload();
   const fresh = Desk.data.requests.length > before;
   if (curSet === "live" || fresh){
-    if (curSet !== "live" && fresh) toast(`New request ${Desk.data.requests.at(-1).id} from the help portal.`, {label:"Open", run: () => { pickSet("live"); curId = Desk.data.requests.at(-1).id; renderQueue(); renderDetail(); }});
-    if (curSet === "live"){ if (!curId) curId = nextOpen(null); if (document.activeElement?.id !== "cmp") renderDetail(); }
+    if (curSet !== "live" && fresh) toast(`New request ${Desk.data.requests.at(-1).id} from the help portal.`, {label:"Open", run: () => goTicket("live", Desk.data.requests.at(-1).id)});
+    if (curSet === "live"){ if (!curId) curId = nextOpen(null); if (!document.activeElement?.closest?.("#detail textarea, #detail input, #detail select")) renderDetail(); }
   }
   renderQueue();
   if (!$("#reports").hidden) renderReports();
+  if (!$("#kb").hidden) renderKB();
 });
 setInterval(() => { if (curSet === "live" && !document.hidden) renderQueue(); }, 60000);
 
@@ -1805,7 +2397,7 @@ async function pollInbox(){
     });
     if (emails.length || had !== inbox.address) saveInbox();
     if (fresh.length){
-      const t = fresh.at(-1), open = () => { pickSet("live"); curId = t.id; renderQueue(); renderDetail(); };
+      const t = fresh.at(-1), open = () => goTicket("live", t.id);
       if (curSet === "live" && document.activeElement?.id !== "cmp"){ curId = t.id; renderQueue(); renderDetail(); toast(`New email from ${esc(t.customer.name)}: ${t.id}`); }
       else { renderQueue(); toast(`New email from ${esc(t.customer.name)}: ${t.id}`, {label:"Open", run:open}); }
     } else if (had !== inbox.address && curSet === "live") renderQueue();
@@ -1827,18 +2419,22 @@ const cats = [...new Set(D.macros.map(m=>m.category))];
 $("#mac-cat").innerHTML += cats.map(c=>`<option value="${c}">${catLabel(c)}</option>`).join("");
 let curMacro = null;
 function renderMacros(){
-  const q = $("#mac-q").value.toLowerCase().trim(), c = $("#mac-cat").value;
+  const q = $("#mac-q").value.toLowerCase().trim(), c = $("#mac-cat").value, keys = macKeys();
+  const owner = Object.fromEntries(Object.entries(keys).map(([id, k]) => [k, id]));
   const list = D.macros.filter(m => (!c || m.category===c) && (!q || (m.title+" "+m.body+" "+m.actions.tags.join(" ")).toLowerCase().includes(q)));
   if (!list.some(m => m.id === curMacro)) curMacro = list[0]?.id || null;
   $("#mac-count").textContent = list.length === D.macros.length ? `${list.length} macros` : `${list.length} of ${D.macros.length}`;
   $("#mac-list").innerHTML = list.map(m=>`<button type="button" class="mac-row" data-mac="${m.id}" ${m.id===curMacro?'aria-current="true"':""}>
     <span class="mono">${m.id}</span><span class="t">${esc(m.title)}</span>
-    <span class="row">${catChip(m.category)}<span class="pill p-${m.actions.priority}">${m.actions.priority}</span></span></button>`).join("");
+    <span class="row">${catChip(m.category)}<span class="pill p-${m.actions.priority}">${m.actions.priority}</span>${keys[m.id] ? `<kbd>${MAC_ALT} ${esc(keys[m.id])}</kbd>` : ""}</span></button>`).join("");
   const m = MACROS[curMacro];
   $("#mac-grid").innerHTML = m ? `<article class="mac">
     <div class="mac-h"><span class="mono">${m.id}</span><h3>${esc(m.title)}</h3>${m.body?`<button class="btn" data-copy="${m.id}">Copy reply</button>`:""}</div>
     <div class="meta">${catChip(m.category)}<span class="pill p-${m.actions.priority}">${m.actions.priority}</span><span class="chip">status: ${m.actions.status}</span>${m.actions.tags.map(t=>`<span class="chip">#${esc(t)}</span>`).join("")}</div>
     ${m.internal_note?`<div class="internal">${esc(m.internal_note)}</div>`:""}
+    ${m.body ? `<div class="mac-key"><label for="mac-key">Shortcut key</label><select id="mac-key" data-mac-key="${m.id}"><option value="">None</option>${[1,2,3,4,5,6,7,8,9].map(n =>
+      `<option value="${n}" ${keys[m.id] === String(n) ? "selected" : ""}>${MAC_ALT} + ${n}${owner[n] && owner[n] !== m.id ? ` (now ${owner[n]})` : ""}</option>`).join("")}</select>
+      <span class="note">Press it on a ticket to use this macro, or type <kbd>/</kbd> in a reply to search all of them.</span></div>` : ""}
     <pre>${m.body ? esc(m.body).replace(/\{\{(\w+)\}\}/g,'<span class="ph">$1</span>') : "No reply is sent. The ticket is closed and marked as spam."}</pre>
   </article>` : `<div class="empty"><p class="note">No macros match “${esc(q)}”${c ? ` in ${esc(catLabel(c))}` : ""}.</p><button class="btn" id="mac-clear">Clear search</button></div>`;
   const clr = $("#mac-clear"); if (clr) clr.addEventListener("click", () => { $("#mac-q").value = ""; $("#mac-cat").value = ""; renderMacros(); $("#mac-q").focus(); });
@@ -1850,6 +2446,13 @@ $("#mac-list").addEventListener("click", e => {
   $(`#mac-list [data-mac="${curMacro}"]`)?.focus({preventScroll:true});
   // stacked layout (phones): bring the chosen macro into view
   if (matchMedia("(max-width:920px)").matches) $("#mac-grid").scrollIntoView({block:"start", behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth"});
+});
+$("#mac-grid").addEventListener("change", e => {
+  const sel = e.target.closest("[data-mac-key]"); if (!sel) return;
+  const id = sel.dataset.macKey, key = sel.value; let from = null;
+  Desk.update(m => { const k = (m.macroKeys ||= {}); for (const x of Object.keys(k)) if (k[x] === key && x !== id){ from = x; delete k[x]; } if (key) k[id] = key; else delete k[id]; });
+  renderMacros(); $("#mac-key")?.focus({preventScroll:true});
+  toast(key ? `${MAC_ALT} + ${key} now inserts ${id}${from ? `. It was ${from}'s key` : ""}.` : `${id} has no shortcut key now.`);
 });
 $("#mac-grid").addEventListener("click", e => {
   const b = e.target.closest("[data-copy]"); if (b) return copyText(MACROS[b.dataset.copy].body, b);
@@ -1899,7 +2502,7 @@ renderMacros();
 (function(){
   const box = $("#keys"), mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
   const KEYS = [["J","Next ticket in the list"],["K","Previous ticket"],["R","Reply to the customer"],["N","Add an internal note"],
-    ["A","Assign to me"],["E","Resolve the ticket"],["?","Show or hide this list"],[mac ? "⌘ K" : "Ctrl K","Search or jump to anything"]];
+    ["A","Assign to me"],["E","Resolve the ticket"],["/","In a reply: search and insert a macro"],["Right-click","On highlighted text: search the knowledge base or your sites"],[MAC_ALT + " 1–9","Insert the macro you gave that key (Macro library)"],["?","Show or hide this list"],[mac ? "⌘ K" : "Ctrl K","Search or jump to anything"]];
   $("#keys-list").innerHTML = KEYS.map(([k, v]) => `<dt><kbd>${esc(k)}</kbd></dt><dd>${esc(v)}</dd>`).join("");
   let back = null;
   const open = () => { back = document.activeElement; box.hidden = false; $("#keys-close").focus(); };
@@ -1934,6 +2537,91 @@ renderMacros();
   });
 })();
 
+/* ---------- highlight, right-click, search: the knowledge base or a site the agent set up ----------
+   Only for text that is highlighted outside a text box; with nothing highlighted the browser's own menu shows.
+   Sites are saved in this browser. Only http and https addresses with a {q} slot are accepted, and the address
+   is checked again when it is opened, so a tampered entry can never run a script. */
+const LOOKUP_DEFAULTS = [{name:"Google", url:"https://www.google.com/search?q={q}"}, {name:"Stripe", url:"https://dashboard.stripe.com/search?query={q}"}];
+const lookups = () => Array.isArray(Desk.data.lookups) ? Desk.data.lookups : LOOKUP_DEFAULTS;
+function lookupOk(url){
+  if (typeof url !== "string" || url.length > 300 || !url.includes("{q}")) return false;
+  try { return /^https?:$/.test(new URL(url.split("{q}").join("x")).protocol); } catch (e) { return false; }
+}
+(function(){
+  const menu = $("#ctx"), dlg = $("#lookups");
+  let text = "", back = null, rows = [];
+  const closeMenu = refocus => { if (menu.hidden) return; menu.hidden = true; if (refocus) back?.focus?.(); };
+  function openMenu(x, y){
+    const short = text.length > 28 ? text.slice(0, 27) + "…" : text;
+    menu.innerHTML = `<p class="ctx-h">“${esc(short)}”</p>
+      <button type="button" role="menuitem" data-ctx="kb">Search the knowledge base</button>
+      ${lookups().filter(l => lookupOk(l.url)).map((l, i) => `<button type="button" role="menuitem" data-ctx="go" data-i="${i}">Search in ${esc(l.name)} ↗</button>`).join("")}
+      <button type="button" role="menuitem" data-ctx="copy">Copy</button>
+      <button type="button" role="menuitem" class="ctx-set" data-ctx="set">Search sites…</button>`;
+    menu.hidden = false;
+    const w = menu.offsetWidth, h = menu.offsetHeight;
+    menu.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + "px"; menu.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + "px";
+    back = document.activeElement; menu.querySelector("button").focus({preventScroll:true});
+  }
+  document.addEventListener("contextmenu", e => {
+    if (e.shiftKey || e.target.closest?.("input, textarea, select, [contenteditable], #ctx, .kbar")) return;
+    const sel = getSelection(), picked = String(sel || "").replace(/\s+/g, " ").trim().slice(0, 200);
+    if (!picked || !sel.rangeCount || !$("#main").contains(sel.getRangeAt(0).commonAncestorContainer)) return;
+    e.preventDefault(); text = picked;
+    let x = e.clientX, y = e.clientY;
+    if (!x && !y){ const r = sel.getRangeAt(0).getBoundingClientRect(); x = r.left; y = r.bottom + 4; }   // opened from the keyboard
+    openMenu(x, y);
+  });
+  menu.addEventListener("click", e => {
+    const b = e.target.closest("[data-ctx]"); if (!b) return;
+    const what = b.dataset.ctx; closeMenu(false);
+    if (what === "kb"){ showTab("kb"); $("#kb-cat").value = ""; $("#kb-q").value = text; renderKB(); $("#kb-q").focus(); }
+    else if (what === "copy") navigator.clipboard?.writeText(text).then(() => toast("Copied to clipboard."), () => toast("Couldn't copy. Press Ctrl C instead."));
+    else if (what === "set") openSettings();
+    else { const l = lookups().filter(x => lookupOk(x.url))[+b.dataset.i]; if (l) window.open(l.url.split("{q}").join(encodeURIComponent(text)), "_blank", "noopener,noreferrer"); }
+  });
+  menu.addEventListener("keydown", e => {
+    const items = [...menu.querySelectorAll("button")], i = items.indexOf(document.activeElement);
+    if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); closeMenu(true); }
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp"){ e.preventDefault(); items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus(); }
+    else if (e.key === "Tab"){ e.preventDefault(); closeMenu(true); }
+  });
+  document.addEventListener("pointerdown", e => { if (!menu.hidden && !menu.contains(e.target)) closeMenu(false); });
+  addEventListener("scroll", () => closeMenu(false), {passive:true}); addEventListener("resize", () => closeMenu(false));
+
+  // Settings: up to six sites, each a name and an address with {q} in it.
+  function drawRows(){
+    $("#lk-rows").innerHTML = rows.map((l, i) => `<div class="lk-row"><label>Name<input data-lk="name" data-i="${i}" maxlength="30" autocomplete="off" value="${esc(l.name)}"></label>
+      <label>Address<input data-lk="url" data-i="${i}" maxlength="300" autocomplete="off" inputmode="url" placeholder="https://example.com/search?q={q}" value="${esc(l.url)}"></label>
+      <button type="button" class="linkbtn" data-lk-del="${i}" aria-label="Remove ${esc(l.name || "this site")}">Remove</button></div>`).join("") || `<p class="note">No sites yet. The knowledge base search still works.</p>`;
+    $("#lk-add").hidden = rows.length >= 6;
+  }
+  let dlgBack = null;
+  function openSettings(){ dlgBack = back; rows = lookups().map(l => ({...l})); $("#lk-err").hidden = true; drawRows(); dlg.hidden = false; ($("#lk-rows input") || $("#lk-add")).focus(); }
+  const closeSettings = () => { dlg.hidden = true; dlgBack?.focus?.(); };
+  window.openLookupSettings = openSettings;
+  dlg.addEventListener("input", e => { const k = e.target.dataset.lk; if (k) rows[+e.target.dataset.i][k] = e.target.value; $("#lk-err").hidden = true; });
+  dlg.addEventListener("click", e => {
+    if (e.target === dlg || e.target.id === "lk-close") return closeSettings();
+    const del = e.target.closest("[data-lk-del]");
+    if (del){ rows.splice(+del.dataset.lkDel, 1); drawRows(); return ($("#lk-rows input") || $("#lk-add")).focus(); }
+    if (e.target.id === "lk-add"){ rows.push({name:"", url:""}); drawRows(); return [...document.querySelectorAll('#lk-rows [data-lk="name"]')].at(-1).focus(); }
+    if (e.target.id === "lk-reset"){ rows = LOOKUP_DEFAULTS.map(l => ({...l})); drawRows(); $("#lk-err").hidden = true; }
+  });
+  dlg.addEventListener("keydown", e => { if (e.key === "Escape"){ e.preventDefault(); e.stopPropagation(); closeSettings(); } });
+  $("#lk-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const clean = rows.map(l => ({name: l.name.trim().slice(0, 30), url: l.url.trim()})).filter(l => l.name || l.url);
+    const bad = clean.findIndex(l => !l.name || !lookupOk(l.url)), err = $("#lk-err");
+    if (bad >= 0){
+      err.textContent = !clean[bad].name ? "Give every site a name." : `“${clean[bad].name}” needs an address that starts with https:// and has {q} where the highlighted text goes.`;
+      err.hidden = false; rows = clean; drawRows(); return document.querySelector(`#lk-rows [data-lk="${clean[bad].name ? "url" : "name"}"][data-i="${bad}"]`)?.focus();
+    }
+    Desk.update(m => { m.lookups = clean.slice(0, 6); });
+    closeSettings(); toast("Search sites saved.");
+  });
+})();
+
 /* ---------- reports ---------- */
 let repSrc = null;
 function median(a){ if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
@@ -1954,6 +2642,7 @@ function renderReports(){
       ["Median first reply", med === null ? "—" : med < 60000 ? "Under 1m" : fmtDur(med), med === null ? "No replies yet" : "from request to first answer"],
       ["Satisfaction", rated.length ? Math.round(great / rated.length * 100) + "%" : "—", rated.length ? `${great} of ${rated.length} rated Great` : "Resolve a request, then rate it in the help portal"],
       ["Solved by articles", Desk.data.deflected || 0, "portal questions answered without a ticket"],
+      ["Content gaps", kbOpenGaps().length, "questions the articles couldn't answer"],
     ];
     note = tickets.length ? "From the live requests in this browser." : "No live requests yet. Raise one in the help portal or simulate an email on the Agent desk.";
   } else {
@@ -1993,7 +2682,7 @@ document.querySelectorAll("#rep-seg button").forEach(b => b.addEventListener("cl
     tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = (e.clientY + 14) + "px"; });
   $("#rep-charts").addEventListener("mouseleave", () => { tip.hidden = true; });
 })();
-window.onTabShown = id => { beat(); if (id === "reports") renderReports(); };
+window.onTabShown = id => { beat(); if (id === "reports") renderReports(); if (id === "kb") renderKB(); };
 if (!$("#reports").hidden) renderReports();
 
 /* ---------- command palette (Ctrl/Cmd + K) ---------- */
@@ -2003,24 +2692,24 @@ if (!$("#reports").hidden) renderReports();
   const kbar = $("#kbar"), input = $("#kbar-q"), list = $("#kbar-list");
   let items = [], active = 0, lastFocus = null;
   const recent = [];
-  const tabNames = {chat:"Help chat", triage:"Agent desk", reports:"Reports", macros:"Macro library", how:"How it works"};
+  const tabNames = {chat:"Help chat", triage:"Agent desk", reports:"Reports", macros:"Macro library", kb:"Knowledge base", how:"How it works"};
   function openTicket(set, id){
-    curSet = set; document.querySelectorAll("#set-seg button").forEach(x => x.setAttribute("aria-pressed", x.dataset.set === set));
-    curId = id; showTab("triage"); renderQueue(); renderDetail();
+    goTicket(set, id);
   }
   function allItems(){
     const out = [];
     for (const [id, name] of Object.entries(tabNames)) out.push({group:"Go to", kind:"tab", label:name, run:() => showTab(id)});
     const nxt = (() => { const keep = curSet; if (keep === "own") return null; return nextOpen(null); })();
     if (nxt) out.push({group:"Go to", kind:"next", label:`Next ticket to handle (${nxt})`, run:() => openTicket(curSet === "own" ? "sample" : curSet, nxt)});
+    out.push({group:"Go to", kind:"settings", label:"Search sites for highlighted text", run:() => window.openLookupSettings()});
     out.push({group:"Go to", kind:"email", label:"Simulate an incoming email", run:() => { openTicket("live", null); $("#sim-email")?.click(); }});
     for (const t of Desk.data.requests) out.push({group:"Tickets", kind:t.id, label:`${t.subject} · ${t.customer.name} (live)`, run:() => openTicket("live", t.id)});
     for (const [key, name] of [["sample","Sample"],["unseen","Unseen"]]) for (const t of D.sets[key].tickets)
       out.push({group:"Tickets", kind:t.id, label:`${t.subject} · ${t.customer.business}`, run:() => openTicket(key, t.id)});
     for (const m of D.macros) out.push({group:"Macros", kind:m.id, label:m.title, run:() => { showTab("macros"); $("#mac-cat").value = ""; $("#mac-q").value = m.title; renderMacros(); }});
     const seen = new Set();
-    for (const c of CH){ const key = c.title + c.heading; if (seen.has(key)) continue; seen.add(key);
-      out.push({group:"Help center", kind:"doc", label:`${c.title} › ${c.heading}`, run:() => { showTab("chat"); ask(c.heading === "Overview" ? c.title : c.heading); }}); }
+    for (const c of [...CH, ...kbPublished().flatMap(kbChunks)]){ const key = c.title + c.heading; if (seen.has(key)) continue; seen.add(key);
+      out.push({group:"Help center", kind:"doc", label:`${c.title} › ${c.heading}`, run:() => openArticle(c.slug)}); }
     return out;
   }
   // Fuzzy match: every typed character appears in order; contiguous runs and word starts score higher.
