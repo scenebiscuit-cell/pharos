@@ -1,6 +1,6 @@
 # Pharos Support Desk — notes for Claude Code
 
-A portfolio demo by Nick Lax (nlaxatx@gmail.com) for AI support-ops freelancing. Pharos is a **fictional project-management app for small teams**. Never reintroduce the old booking/reminders company.
+A portfolio demo by Nick Lax for AI support-ops freelancing. Pharos is a **fictional project-management app for small teams**. Never reintroduce the old booking/reminders company.
 
 ## What's here
 - `docs/` 12 help articles · `macros/macros.json` 24 macros · `data/` sample (20) and unseen (36) tickets with hand labels

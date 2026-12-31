@@ -2,7 +2,7 @@
 
 **AI support operations for a small software company, modeled on Jira Service Management: a customer help portal with a docs-grounded chatbot, an agent desk where requests are triaged, drafted, and answered, and a macro library, with every result measured against hand-labeled tickets.**
 
-*Created by Nick Lax · nlaxatx@gmail.com*
+*Created by Nick Lax*
 
 **[Live demo](https://scenebiscuit.com/support-desk-repo-1/)** · **[Customer help portal](https://scenebiscuit.com/support-desk-repo-1/portal/)**
 
