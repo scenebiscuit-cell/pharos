@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8rwnsnGeanrY+weym6lyjQU75RyjxU2ygzXtmv9vlro='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://pharos-ai-worker.scenebiscuit.workers.dev http://localhost:11434; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gtW644Ryrxm6jNQmKg6hehAhiyxr54AElRr8OddkFG8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://pharos-ai-worker.scenebiscuit.workers.dev http://localhost:11434; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pharos Support Desk</title>
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
@@ -920,12 +920,12 @@ section.view{gap:18px}
 
   <!-- HOW -->
   <section class="view" id="how" role="tabpanel" aria-labelledby="tab-how" hidden>
-    <div class="sec-head"><h2>How it works <span>Method</span></h2><p>The same pieces work for any small software company or local business with a help center and an inbox. Swap in their docs and past tickets, and the system adapts.</p></div>
+    <div class="sec-head"><h2>How it works <span>Method</span></h2><p>The same pieces work for any small software company or local business with a help center and an inbox. Swap in their docs and past tickets and it works the same way.</p></div>
     <div class="flow">
       <div class="step"><span class="eyebrow">In</span><b>Request arrives</b><span>Help-portal form, email, or chat. Articles are suggested first, so some never become tickets</span></div>
       <div class="step"><span class="eyebrow">Search</span><b>Find the right docs</b><span>Ranks every help-center section by relevance</span></div>
       <div class="step"><span class="eyebrow">Classify</span><b>Tag and prioritize</b><span>Category, urgency, sentiment, churn risk</span></div>
-      <div class="step"><span class="eyebrow">Draft</span><b>Pick a macro, write the reply</b><span>Grounded in policy, no invented answers</span></div>
+      <div class="step"><span class="eyebrow">Draft</span><b>Pick a macro, write the reply</b><span>Written from the policy and the help articles</span></div>
       <div class="step human"><span class="eyebrow">Review</span><b>Agent approves</b><span>Refunds, identity checks, and escalations stay with people</span></div>
       <div class="step"><span class="eyebrow">Out</span><b>Customer sees the reply</b><span>In My requests on the help portal. Internal notes stay internal</span></div>
     </div>
@@ -936,7 +936,7 @@ section.view{gap:18px}
       </div>
       <div>
         <h3>Agent desk</h3>
-        <p>Sorts the inbox by what matters: outages and security first, then teams that are blocked or losing money, then how-to questions. Churn risk is flagged so the right person can step in early. Each ticket opens like a Jira Service Management issue, with the reply already drafted. When one problem hits several customers, link their requests to an incident and update them all at once.</p>
+        <p>Sorts the inbox by urgency: outages and security first, then teams that are blocked or losing money, then how-to questions. Churn risk is flagged so the right person can step in early. Each ticket opens like a Jira Service Management issue, with the reply already drafted. When one problem hits several customers, link their requests to an incident and update them all at once.</p>
       </div>
       <div>
         <h3>Macro library</h3>
@@ -976,8 +976,8 @@ section.view{gap:18px}
         </ul>
       </div>
       <div>
-        <h3>Measured, not guessed</h3>
-        <p>Every ticket set has hand-checked labels, so accuracy is scored rather than eyeballed. The rules engine was written alongside the sample tickets, so its score there is a ceiling. The unseen set shows how each engine holds up on new phrasing. Both engines first missed two suspicious-login reports, so a security safety net now runs in front of them: keyword rules 83%, a local AI model (Qwen 2.5 14B) 89%.</p>
+        <h3>Measured on labeled tickets</h3>
+        <p>Every ticket set has hand-checked labels, so each engine gets an accuracy score. The rules engine was written alongside the sample tickets, so its score there is a ceiling. The unseen set shows how each engine holds up on new phrasing. Both engines first missed two suspicious-login reports, so a security safety net now runs in front of them: keyword rules 83%, a local AI model (Qwen 2.5 14B) 89%.</p>
         <div class="acc" id="acc-chart" aria-hidden="true"></div>
         <details class="data"><summary>Table view</summary><div class="evalt"><table id="eval-table"></table></div></details>
       </div>
@@ -2546,7 +2546,7 @@ function bindDetail(t, r){
   const cp = q("[data-copy]"); if (cp) cp.addEventListener("click", () => copyText(ta?.value || "", cp));
   document.querySelectorAll("#detail [data-ai], #detail [data-local], #detail [data-cloud]").forEach(ab => ab.addEventListener("click", async () => {
     const engine = ab.hasAttribute("data-local") ? "local" : ab.hasAttribute("data-cloud") ? "cloud" : "claude";
-    ab.disabled = true; ab.textContent = engine === "cloud" ? "Drafting a reply… (about 10–20 s)" : "Drafting a reply…";
+    ab.disabled = true; ab.textContent = engine === "cloud" ? "Drafting a reply… (about 10 to 20 s)" : "Drafting a reply…";
     try {
       const base = curSet==="own" ? rulesTriage(t) : setData().results.find(x=>x.ticket_id===t.id);
       const res = await aiTriage(t, base, engine);

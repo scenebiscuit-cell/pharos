@@ -147,7 +147,7 @@ If a model returns bad JSON or times out, that ticket falls back to the rules en
 
 ## Measuring it
 
-Every ticket set has hand labels, so accuracy is scored rather than eyeballed.
+Every ticket set has hand labels, so each engine gets an accuracy score.
 
 ```bash
 python triage.py --eval                                                    # sample set
