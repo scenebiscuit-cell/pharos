@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gtW644Ryrxm6jNQmKg6hehAhiyxr54AElRr8OddkFG8='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://pharos-ai-worker.scenebiscuit.workers.dev http://localhost:11434; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SpvoQmY6NC1nfqxdsQLuEpkWXx0FcC0ptiESrZlVg+Q='; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://pharos-ai-worker.scenebiscuit.workers.dev http://localhost:11434; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pharos Support Desk</title>
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
@@ -792,8 +792,6 @@ section.view{gap:18px}
       <p><b>A light for every question.</b> Named for the Pharos, the lighthouse of ancient Alexandria. AI support ops for a small project-management software company: a help chat that answers only from the docs, ticket triage that drafts on-policy replies, and a macro library.</p>
       <div class="band-meta">
         <span>Created by <b>Nick Lax</b></span>
-        <span class="mono" id="email">nlaxatx@gmail.com</span>
-        <button class="bandbtn" type="button" id="copy-email">Copy email</button>
         <a class="bandbtn" href="portal/">Customer help portal →</a>
         <span class="fiction">Fictional company · demo data</span>
       </div>
@@ -984,7 +982,7 @@ section.view{gap:18px}
     </div>
   </section>
   <footer class="foot">
-    <span>Created by <b>Nick Lax</b> · <span class="mono">nlaxatx@gmail.com</span></span>
+    <span>Created by <b>Nick Lax</b></span>
     <span>Support operations × software · Pharos and its customers are fictional</span>
   </footer>
 </main>
@@ -1296,7 +1294,6 @@ function aiError(e){
            rate_limited:"Too many AI requests at once. Wait a moment and try again."})[e?.code] || "The AI request didn't finish. The docs-only answer still works.";
 }
 
-$("#copy-email").addEventListener("click", e => copyText("nlaxatx@gmail.com", e.currentTarget));
 
 /* ---------- sea life for the masthead: an occasional wireframe fish jump or splash ----------
    build_demo.py inlines this file into both pages; edit it here. One event at a time, every 7-13 s,

@@ -2,7 +2,7 @@
 
 These are the same project rules Claude Code follows (see `CLAUDE.md`). Read `DESIGN.md` before any visual change and `README.md` for the story.
 
-A portfolio demo by Nick Lax (nlaxatx@gmail.com) for AI support-ops freelancing. Pharos is a **fictional project-management app for small teams**. Never reintroduce the old booking/reminders company.
+A portfolio demo by Nick Lax for AI support-ops freelancing. Pharos is a **fictional project-management app for small teams**. Never reintroduce the old booking/reminders company.
 
 ## What's here
 - `docs/` 12 help articles · `macros/macros.json` 23 macros · `data/` sample (20) and unseen (36) tickets with hand labels
