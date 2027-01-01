@@ -106,7 +106,7 @@ def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--results", help="triage_results.json for the sample tickets (default: run rules engine)")
     p.add_argument("--unseen-results", help="triage_results.json for the unseen tickets (e.g. output/holdout/triage_results.json)")
-    p.add_argument("--docs-url", default="https://github.com/scenebiscuit-cell/support-desk-repo-1/blob/main/docs",
+    p.add_argument("--docs-url", default="https://github.com/scenebiscuit-cell/pharos/blob/main/docs",
                    help="Where the pages' 'Source' links point (the help articles in your GitHub repo)")
     p.add_argument("--cloud-url", default="https://pharos-ai-worker.scenebiscuit.workers.dev",
                    help='HTTPS address of your Cloudflare Worker (pass "" to turn live AI off)')
