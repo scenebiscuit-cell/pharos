@@ -4,7 +4,7 @@
 
 *Created by Nick Lax*
 
-**[Live demo](https://scenebiscuit.com/support-desk-repo-1/)** · **[Customer help portal](https://scenebiscuit.com/support-desk-repo-1/portal/)**
+**[Live demo](https://scenebiscuit.com/pharos/)** · **[Customer help portal](https://scenebiscuit.com/pharos/portal/)**
 
 ![The Pharos Support Desk demo](screenshots/hero.png)
 
